@@ -1,9 +1,9 @@
 {
-  "name": "جرد درج الكاش",
-  "short_name": "جرد الكاش",
-  "description": "جرد درج الكاش ومطابقة فوديكس لكل الفروع",
+  "name": "COSMO Cash Count",
+  "short_name": "COSMO",
+  "description": "COSMO Cash Count – جرد درج الكاش ومطابقة فوديكس لكل الفروع. Created by MO.Atif",
   "lang": "ar",
-  "dir": "rtl",
+  "dir": "auto",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

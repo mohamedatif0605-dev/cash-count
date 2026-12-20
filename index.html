@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>جرد درج الكاش</title>
+<title>COSMO · Cash Count</title>
 <meta name="theme-color" content="#121413">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
@@ -11,12 +11,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="جرد الكاش">
+<meta name="apple-mobile-web-app-title" content="COSMO">
+<meta name="author" content="MO.Atif">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f3,#0b0c0c);--card:light-dark(#fff,#151717);--ink:light-dark(#121413,#f1f2f1);--mut:light-dark(#6b716e,#9aa19d);--line:light-dark(#e6e8e7,#262928);--top:light-dark(#121413,#151717);--acc:#b8f5d0;--ok:light-dark(#0f7a43,#5fd795);--okbg:light-dark(#e3f8ec,#12301f);--bad:light-dark(#c0362c,#ff8f86);--badbg:light-dark(#fdecea,#3a1714);--warn:light-dark(#9a6200,#ffc25c);--warnbg:light-dark(#fff3dc,#3a2a0c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:110px}
 input,button,select{font:inherit;color:inherit}
@@ -24,14 +24,15 @@ button{cursor:pointer}
 input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 main{max-width:560px;margin:0 auto;padding:0 14px}
+.credit{text-align:center;color:var(--mut);font-size:14px;font-weight:500;margin:22px 0 6px;direction:ltr;letter-spacing:.02em}
+.credit b{color:var(--ink);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-.gate{min-height:100vh;min-height:100dvh;display:none;align-items:center;justify-content:center;padding:24px 16px;background:var(--top)}
+
+/* gates */
+.gate{min-height:100vh;min-height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:var(--top)}
 .gate.on{display:flex}
-.gbox{background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:420px}
+.gate .credit{color:#9aa19d}.gate .credit b{color:#fff}
+.gbox{background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:420px;position:relative}
 .gbox h2{margin:0 0 4px;font-size:22px}
 .gbox p{margin:0 0 16px;color:var(--mut);font-size:14px;line-height:1.7}
 .gbox label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
@@ -40,68 +41,39 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
 .gbox input:focus,.gbox textarea:focus{border-color:var(--ink)}
 .gbox .go{width:100%;margin-top:16px;min-height:50px;border-radius:12px;border:0;background:var(--ink);color:var(--card);font-weight:700;font-size:16px}
 .gbox .err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:8px}
-.logo{width:56px;height:56px;border-radius:16px;background:var(--acc);display:grid;place-items:center;margin-bottom:14px;font-size:26px;font-weight:700;color:#0b3b22}
+.gbox .lng{position:absolute;top:18px;inset-inline-end:18px;border:1px solid var(--line);background:var(--bg);border-radius:99px;height:34px;padding:0 14px;font-size:13px;font-weight:600}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo i{width:52px;height:52px;border-radius:16px;background:var(--acc);display:grid;place-items:center;flex:none}
+.logo b{font-size:24px;letter-spacing:.16em;font-weight:700;direction:ltr}
+.logo small{display:block;font-size:12px;color:var(--mut);letter-spacing:.06em;direction:ltr}
 #app{display:none}#app.on{display:block}
-.gear{background:transparent;border:1px solid #ffffff40;color:#fff;border-radius:99px;height:34px;padding:0 12px;font-size:13px;margin-inline-start:8px}
-</style>
-<section class="gate" id="gSetup">
-<div class="gbox">
-<div class="logo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0b3b22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></div>
-<h2>إعداد التطبيق</h2>
-<p>الخطوة دي مرة واحدة بس. الصق هنا كود الإعداد (firebaseConfig) اللي نسخته من Firebase.</p>
-<label for="cfgIn">firebaseConfig</label>
-<textarea id="cfgIn" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea>
-<button class="go" id="cfgGo" type="button">حفظ ومتابعة</button>
-<div class="err" id="cfgErr"></div>
-</div>
-</section>
-<section class="gate" id="gLogin">
-<div class="gbox">
-<div class="logo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0b3b22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></div>
-<h2>تسجيل الدخول</h2>
-<p>ادخل بالإيميل وكلمة المرور اللي عملها لك صاحب الحساب.</p>
-<form id="lForm">
-<label for="lEmail">الإيميل</label><input id="lEmail" type="email" autocomplete="username" dir="ltr" required>
-<label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr" required>
-<button class="go" type="submit" id="lGo">دخول</button>
-</form>
-<div class="err" id="lErr"></div>
-</div>
-</section>
-<div id="app">
-<style>
+
+/* header */
 header{background:var(--top);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 54px}
 header main{display:flex;justify-content:space-between;align-items:center;gap:10px}
-header h1{margin:0;font-size:22px;font-weight:700}
-header p{margin:2px 0 0;font-size:13px;color:#b9c0bc}
-.badge{background:var(--acc);color:#0b3b22;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;white-space:nowrap}
-.meta{margin-top:-38px;background:var(--card);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;box-shadow:0 6px 20px #0000001a}
+.brand{font-size:26px;font-weight:700;letter-spacing:.16em;line-height:1.1;direction:ltr;display:inline-block}
+header h1{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--acc)}
+header p{margin:0;font-size:12px;color:#b9c0bc}
+.hbtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{background:var(--acc);color:#0b3b22;font-size:12px;font-weight:600;padding:6px 10px;border-radius:99px;white-space:nowrap}
+.gear{background:transparent;border:1px solid #ffffff40;color:#fff;border-radius:99px;height:34px;padding:0 12px;font-size:13px}
+.meta{margin-top:-38px;background:var(--card);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;box-shadow:0 6px 20px #0000001a}
+.meta .full{grid-column:1/-1}
 .meta label{font-size:12px;color:var(--mut)}
 .meta input,.meta select{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 0;font-size:16px;min-height:40px;outline:0}
 .meta input:focus,.meta select:focus{border-color:var(--ink)}
-</style>
-<header><main>
-<div><h1>جرد درج الكاش</h1><p>إغلاق الوردية ومطابقة فوديكس</p></div>
-<div style="display:flex;align-items:center"><span class="badge" id="today"></span><button class="gear" id="bMenu" type="button">الإعدادات</button></div>
-</main></header>
-<main>
-<div class="meta">
-<div><label for="branch">الفرع</label><input id="branch" placeholder="اسم الفرع"></div>
-<div><label for="cashier">الكاشير</label><input id="cashier" placeholder="الاسم"></div>
-<div><label for="shift">الوردية</label><select id="shift"><option>صباحية</option><option>مسائية</option><option>ليلية</option></select></div>
-</div>
-</main>
-<style>
+
+/* cards */
 .card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
 .step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
 .step h2{margin:0;font-size:17px}
-.step small{color:var(--mut);font-size:13px;margin-inline-start:auto}
+.step small{color:var(--mut);font-size:13px;margin-inline-start:auto;text-align:end}
 .fld{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .fld:first-of-type{border-top:0}
 .fld label{font-size:15px}
 .fld label span{display:block;font-size:12px;color:var(--mut)}
-.money{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:0 10px;width:150px;flex:none}
+.money{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:0 10px;width:150px;flex:none;direction:ltr}
 .money input{width:100%;border:0;background:transparent;padding:10px 0;font-size:17px;font-weight:600;text-align:left;outline:0;min-height:44px}
 .money:focus-within{outline:2px solid var(--ink)}
 .money em{font-style:normal;font-size:12px;color:var(--mut)}
@@ -110,65 +82,41 @@ details summary::-webkit-details-marker{display:none}
 details summary::before{content:"+ "}details[open] summary::before{content:"− "}
 .total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);font-weight:600}
 .total b{font-size:20px}
-</style>
-<main>
-<section class="card">
-<div class="step"><i>1</i><h2>الكاش في فوديكس</h2><small>من تقرير إغلاق الدرج</small></div>
-<div class="fld"><label for="open">رصيد الافتتاح<span>العهدة اللي بدأت بيها الوردية</span></label><div class="money"><input id="open" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em>ر.س</em></div></div>
-<div class="fld"><label for="sales">مبيعات الكاش<span>Cash Payments</span></label><div class="money"><input id="sales" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em>ر.س</em></div></div>
-<details>
-<summary>حركات أخرى (إيداع، سحب، مرتجع)</summary>
-<div class="fld"><label for="payin">إيداع في الدرج<span>Pay In</span></label><div class="money"><input id="payin" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em>ر.س</em></div></div>
-<div class="fld"><label for="payout">سحب من الدرج<span>Pay Out</span></label><div class="money"><input id="payout" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em>ر.س</em></div></div>
-<div class="fld"><label for="refund">مرتجعات نقدية<span>Cash Returns</span></label><div class="money"><input id="refund" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em>ر.س</em></div></div>
-</details>
-<div class="total"><span>المفروض يكون في الدرج</span><b class="num" id="vExp">0.00</b></div>
-</section>
-</main>
-<style>
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:8px}
 .tabs button{border:0;background:transparent;border-radius:8px;min-height:40px;font-size:14px;font-weight:600;color:var(--mut)}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
-.dn{display:grid;grid-template-columns:4.6em minmax(0,1fr) 5.6em;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.dn{display:grid;grid-template-columns:5.4em minmax(0,1fr) 5.6em;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .dn:first-child{border-top:0}
 .dn b{font-size:16px}
 .dn b small{font-weight:400;color:var(--mut);font-size:12px}
-.stp{display:flex;align-items:center;justify-content:center;gap:4px}
+.stp{display:flex;align-items:center;justify-content:center;gap:4px;direction:ltr}
 .stp button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;flex:none}
 .stp button:active{background:var(--bg)}
 .stp input{width:56px;height:40px;text-align:center;border:0;background:var(--bg);border-radius:10px;font-size:17px;font-weight:600;outline:0}
 .stp input:focus{outline:2px solid var(--ink)}
-.dn span{text-align:left;font-size:14px;color:var(--mut)}
+.dn span{text-align:end;font-size:14px;color:var(--mut)}
 .dn span.on{color:var(--ink);font-weight:600}
-</style>
-<main>
-<section class="card">
-<div class="step"><i>2</i><h2>عدّ الدرج</h2><small>عدد كل فئة</small></div>
-<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="notes">الورق</button><button role="tab" aria-selected="false" data-t="coins">المعدن</button></div>
-<div id="notes"></div>
-<div id="coins" hidden></div>
-<div class="total"><span>المعدود فعلياً</span><b class="num" id="vAct">0.00</b></div>
-</section>
-</main>
-<style>
-.ch{display:grid;grid-template-columns:5.2em minmax(0,1fr) minmax(0,1fr) 4.6em;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ch{display:grid;grid-template-columns:5.6em minmax(0,1fr) minmax(0,1fr) 4.6em;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
 .ch.hd{border:0;padding:0 0 4px;font-size:12px;color:var(--mut)}
 .ch b{font-size:15px}
 .ch input{width:100%;border:0;background:var(--bg);border-radius:10px;padding:0 8px;height:44px;font-size:16px;font-weight:600;text-align:center;outline:0}
 .ch input:focus{outline:2px solid var(--ink)}
-.ch span{text-align:left;font-size:14px;font-weight:600}
-.ch.hd span{text-align:left;font-weight:400}
+.ch span{text-align:end;font-size:14px;font-weight:600}
+.ch.hd span{font-weight:400}
 .pos{color:var(--warn)}.neg{color:var(--bad)}.zero{color:var(--ok)}
-</style>
-<main>
-<section class="card">
-<div class="step"><i>3</i><h2>الشبكة</h2><small>فوديكس مقابل جهاز الشبكة</small></div>
-<div class="ch hd"><b></b><div style="text-align:center">فوديكس</div><div style="text-align:center">الجهاز</div><span>الفرق</span></div>
-<div id="cards"></div>
-<div class="total"><span>فرق الشبكة الإجمالي</span><b class="num" id="vCard">0.00</b></div>
-</section>
-</main>
-<style>
+
+/* photos */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;border-radius:14px;border:1.5px dashed var(--line);background:var(--bg);font-weight:600;font-size:14px;padding:10px}
+.shot svg{width:28px;height:28px}
+.gal{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;min-height:36px}
+.muted{color:var(--mut);font-size:13px;margin:12px 0 0;line-height:1.7}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.th{position:relative;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:#fff;aspect-ratio:3/4}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;inset-inline:6px;bottom:6px;background:#121413d9;color:#fff;font-size:11px;font-weight:600;border-radius:8px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* result */
 .res{border-radius:14px;padding:16px;text-align:center;background:var(--bg)}
 .res small{display:block;font-size:14px;font-weight:600}
 .res b{display:block;font-size:40px;line-height:1.1;margin-top:4px}
@@ -178,20 +126,18 @@ details summary::before{content:"+ "}details[open] summary::before{content:"− 
 .line span{color:var(--mut)}
 .note{width:100%;margin-top:10px;border:0;background:var(--bg);border-radius:10px;padding:12px;font-size:16px;min-height:44px;outline:0}
 .note:focus{outline:2px solid var(--ink)}
-</style>
-<main>
-<section class="card">
-<div class="step"><i>4</i><h2>النتيجة</h2></div>
-<div class="res" id="res"><small id="rLbl">أدخل الأرقام</small><b class="num" id="rVal">0.00</b></div>
-<div style="margin-top:10px">
-<div class="line"><span>الكاش المتوقع (فوديكس)</span><b class="num" id="lExp">0.00</b></div>
-<div class="line"><span>الكاش المعدود</span><b class="num" id="lAct">0.00</b></div>
-<div class="line"><span>فرق الشبكة</span><b class="num" id="lCard">0.00</b></div>
-</div>
-<input class="note" id="note" placeholder="ملاحظة (سبب العجز أو الزيادة)">
-</section>
-</main>
-<style>
+
+/* signatures */
+.sigs{display:grid;gap:14px}
+.sgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;font-weight:600}
+.sgh small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.sgh button{border:1px solid var(--line);background:transparent;border-radius:99px;height:32px;padding:0 12px;font-size:13px}
+.sig{position:relative;aspect-ratio:3/1;background:var(--bg);border-radius:12px;border:1.5px dashed var(--line);touch-action:none;overflow:hidden}
+.sig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sig .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;pointer-events:none}
+.sig::after{content:"";position:absolute;inset-inline:10%;bottom:24%;border-bottom:1px solid var(--line);pointer-events:none}
+
+/* history */
 .hh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .hh h2{margin:0;font-size:17px}
 .hh select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;height:40px;font-size:15px;max-width:55%}
@@ -199,32 +145,19 @@ details summary::before{content:"+ "}details[open] summary::before{content:"− 
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:start}
 th{color:var(--mut);font-weight:500;font-size:12px}
-</style>
-<main>
-<section class="card">
-<div class="hh"><h2>سجل الجرد</h2><select id="fBranch" aria-label="فلتر الفرع"><option value="">كل الفروع</option></select></div>
-<p id="hstat">جاري التحميل…</p>
-<div id="hist"></div>
-</section>
-</main>
-<style>
-.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #00000014}
+
+/* bottom bar, toast */
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #00000014;z-index:5}
 .bar main{display:flex;gap:8px;padding:0}
 .bar button{flex:1;min-height:50px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid var(--ink);background:transparent}
 .bar .pri{background:var(--ink);color:var(--card);flex:1.6}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center;z-index:40}
 .toast.on{opacity:1}
-</style>
-<div class="bar"><main>
-<button class="pri" id="bDone">حفظ ومشاركة</button>
-<button id="bNew">جرد جديد</button>
-</main></div>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<style>
+
+/* sheets */
 .ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .ov.on{display:flex}
-.sh{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom))}
+.sh{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .sh .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .sh h3{margin:0;font-size:18px}
 .sh p{margin:2px 0 14px;font-size:13px;color:var(--mut)}
@@ -233,183 +166,706 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 .opt:active{background:var(--bg)}
 .opt i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
 .opt svg{width:28px;height:28px}
-.sh .x{width:100%;margin-top:14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.sh .x{width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .hint2{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.6}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;min-height:34px;padding:0 14px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.segrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;font-weight:600}
+.pv{max-width:100%;max-height:62vh;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.del{color:var(--bad)!important;border-color:var(--bad)!important;background:transparent!important}
+
+/* scanner editor */
+.ed{position:fixed;inset:0;background:#0b0c0c;z-index:30;display:none;flex-direction:column;color:#fff}
+.ed.on{display:flex}
+.edTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.edTop b{font-size:16px;text-align:center;flex:1}
+.edTop button{min-height:42px;border-radius:12px;padding:0 14px;border:1px solid #ffffff40;background:transparent;color:#fff;font-weight:600;font-size:14px}
+.edTop .pri{background:var(--acc);color:#0b3b22;border:0;font-weight:700}
+.edStage{position:relative;flex:1;overflow:hidden;touch-action:none;direction:ltr}
+.edStage canvas{position:absolute;box-shadow:0 4px 30px #000a}
+.edStage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hd{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.hd::after{content:"";width:22px;height:22px;border-radius:50%;background:#b8f5d04d;border:3px solid var(--acc);box-shadow:0 0 0 2px #0006}
+.edBusy{position:absolute;inset:0;display:none;place-items:center;background:#0008;font-weight:600}
+.edBusy.on{display:grid}
+.edBot{padding:10px 12px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.edBot[hidden]{display:none}
+.edBot p{margin:0;text-align:center;font-size:13px;color:#b9c0bc}
+.edRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.edRow button{min-height:42px;border-radius:12px;padding:0 14px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:14px;font-weight:600}
+.edRow button[aria-pressed=true]{background:var(--acc);color:#0b3b22;border-color:var(--acc)}
 </style>
+</head>
+<body>
+
+<!-- setup gate -->
+<section class="gate" id="gSetup">
+<div class="gbox">
+<button class="lng" type="button" data-lang-toggle>EN</button>
+<div class="logo"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0b3b22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></i><div><b>COSMO</b><small>Cash Count</small></div></div>
+<h2 data-i="setupT"></h2>
+<p data-i="setupP"></p>
+<label for="cfgIn">firebaseConfig</label>
+<textarea id="cfgIn" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea>
+<button class="go" id="cfgGo" type="button" data-i="cfgSave"></button>
+<div class="err" id="cfgErr"></div>
+</div>
+<div class="credit">Created by <b>MO.Atif</b></div>
+</section>
+
+<!-- login gate -->
+<section class="gate" id="gLogin">
+<div class="gbox">
+<button class="lng" type="button" data-lang-toggle>EN</button>
+<div class="logo"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0b3b22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></i><div><b>COSMO</b><small>Cash Count</small></div></div>
+<h2 data-i="loginT"></h2>
+<p data-i="loginP"></p>
+<form id="lForm">
+<label for="lEmail" data-i="email"></label><input id="lEmail" type="email" autocomplete="username" dir="ltr" required>
+<label for="lPass" data-i="pass"></label><input id="lPass" type="password" autocomplete="current-password" dir="ltr" required>
+<button class="go" type="submit" id="lGo" data-i="enterBtn"></button>
+</form>
+<div class="err" id="lErr"></div>
+</div>
+<div class="credit">Created by <b>MO.Atif</b></div>
+</section>
+
+<div id="app">
+<header><main>
+<div><span class="brand">COSMO</span><h1 data-i="appTitle"></h1><p data-i="appSub"></p></div>
+<div class="hbtns"><span class="badge" id="today"></span><button class="gear" type="button" data-lang-toggle>EN</button><button class="gear" id="bMenu" type="button" data-i="settings"></button></div>
+</main></header>
+
+<main>
+<div class="meta">
+<div><label for="branch" data-i="branch"></label><input id="branch" data-ph="branchPh"></div>
+<div><label for="shift" data-i="shift"></label><select id="shift"><option value="am" data-i="am"></option><option value="pm" data-i="pm"></option><option value="night" data-i="night"></option></select></div>
+<div><label for="cashier" data-i="cashier"></label><input id="cashier" data-ph="namePh" autocomplete="off"></div>
+<div><label for="cashierId" data-i="empId"></label><input id="cashierId" class="num" data-ph="empIdPh" inputmode="numeric" autocomplete="off" style="text-align:start"></div>
+<div class="full"><label for="counter" data-i="counter"></label><input id="counter" data-ph="counterPh" autocomplete="off"></div>
+</div>
+
+<section class="card">
+<div class="step"><i>1</i><h2 data-i="s1"></h2><small data-i="s1h"></small></div>
+<div class="fld"><label for="open"><b data-i="open"></b><span data-i="openH"></span></label><div class="money"><input id="open" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em data-i="cur"></em></div></div>
+<div class="fld"><label for="sales"><b data-i="sales"></b><span>Cash Payments</span></label><div class="money"><input id="sales" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em data-i="cur"></em></div></div>
+<details>
+<summary data-i="other"></summary>
+<div class="fld"><label for="payin"><b data-i="payin"></b><span>Pay In</span></label><div class="money"><input id="payin" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em data-i="cur"></em></div></div>
+<div class="fld"><label for="payout"><b data-i="payout"></b><span>Pay Out</span></label><div class="money"><input id="payout" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em data-i="cur"></em></div></div>
+<div class="fld"><label for="refund"><b data-i="refund"></b><span>Cash Returns</span></label><div class="money"><input id="refund" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><em data-i="cur"></em></div></div>
+</details>
+<div class="total"><span data-i="expTot"></span><b class="num" id="vExp">0.00</b></div>
+</section>
+
+<section class="card">
+<div class="step"><i>2</i><h2 data-i="s2"></h2><small data-i="s2h"></small></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="notes" data-i="notes"></button><button role="tab" aria-selected="false" data-t="coins" data-i="coins"></button></div>
+<div id="notes"></div>
+<div id="coins" hidden></div>
+<div class="total"><span data-i="actTot"></span><b class="num" id="vAct">0.00</b></div>
+</section>
+
+<section class="card">
+<div class="step"><i>3</i><h2 data-i="s3"></h2><small data-i="s3h"></small></div>
+<div class="ch hd"><b></b><div style="text-align:center" data-i="foodics"></div><div style="text-align:center" data-i="terminal"></div><span data-i="diffH"></span></div>
+<div id="cards"></div>
+<div class="total"><span data-i="cardTot"></span><b class="num" id="vCard">0.00</b></div>
+</section>
+
+<section class="card">
+<div class="step"><i>4</i><h2 data-i="s4"></h2><small data-i="s4h"></small></div>
+<div class="shots">
+<button class="shot" type="button" data-cam="recon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span data-i="shotRec"></span></button>
+<button class="shot" type="button" data-cam="invoice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 7h6v10l-1.5-1-1.5 1-1.5-1L9 17z"/></svg><span data-i="shotInv"></span></button>
+</div>
+<button class="gal" type="button" id="bGal" data-i="fromGal"></button>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<div id="thumbs"></div>
+</section>
+
+<section class="card">
+<div class="step"><i>5</i><h2 data-i="s5"></h2></div>
+<div class="res" id="res"><small id="rLbl"></small><b class="num" id="rVal">0.00</b></div>
+<div style="margin-top:10px">
+<div class="line"><span data-i="lExp"></span><b class="num" id="lExp">0.00</b></div>
+<div class="line"><span data-i="lAct"></span><b class="num" id="lAct">0.00</b></div>
+<div class="line"><span data-i="lCard"></span><b class="num" id="lCard">0.00</b></div>
+</div>
+<input class="note" id="note" data-ph="notePh">
+</section>
+
+<section class="card">
+<div class="step"><i>6</i><h2 data-i="s6"></h2><small data-i="s6h"></small></div>
+<div class="sigs">
+<div><div class="sgh"><div><span data-i="sigCashier"></span><small id="sgCn"></small></div><button type="button" data-clr="C" data-i="clear"></button></div><div class="sig" id="sigC"><canvas></canvas><div class="ph" data-i="signHere"></div></div></div>
+<div><div class="sgh"><div><span data-i="sigCounter"></span><small id="sgKn"></small></div><button type="button" data-clr="K" data-i="clear"></button></div><div class="sig" id="sigK"><canvas></canvas><div class="ph" data-i="signHere"></div></div></div>
+</div>
+</section>
+
+<section class="card">
+<div class="hh"><h2 data-i="hist"></h2><select id="fBranch" data-al="branch"><option value=""></option></select></div>
+<p id="hstat"></p>
+<div id="hist"></div>
+</section>
+<div class="credit">COSMO Cash Count · Created by <b>MO.Atif</b></div>
+</main>
+
+<div class="bar"><main>
+<button class="pri" id="bDone" data-i="save"></button>
+<button id="bNew" data-i="newC"></button>
+</main></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- share sheet -->
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="shT">
 <div class="sh">
 <div class="grab"></div>
-<h3 id="shT">مشاركة التقرير</h3>
+<h3 id="shT" data-i="shareT"></h3>
 <p id="shS"></p>
+<div class="segrow"><span data-i="repLang"></span><div class="seg" id="repSeg"><button type="button" data-rl="ar">العربية</button><button type="button" data-rl="en">English</button></div></div>
 <div class="opts">
-<a class="opt" id="oWa" href="#" target="_blank" rel="noopener"><i style="background:#25d366"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1.9 2 1.2 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.2 1.2z"/></svg></i>واتساب</a>
-<a class="opt" id="oTg" href="#" target="_blank" rel="noopener"><i style="background:#2aabee"><svg viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.2 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9.8 14.6l-.4 3.9-1.4-4.6 10.3-6.5-8.5 7.2z"/></svg></i>تيليجرام</a>
-<button class="opt" id="oPdf" type="button"><i style="background:#c0362c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg></i>مشاركة PDF</button>
-<button class="opt" id="oCopy" type="button"><i style="background:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--card)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></i>نسخ</button>
+<button class="opt" id="oPdf" type="button"><i style="background:#c0362c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg></i><span data-i="pdf"></span></button>
+<a class="opt" id="oWa" href="#" target="_blank" rel="noopener"><i style="background:#25d366"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1.9 2 1.2 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.2 1.2z"/></svg></i><span data-i="wa"></span></a>
+<a class="opt" id="oTg" href="#" target="_blank" rel="noopener"><i style="background:#2aabee"><svg viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.2 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9.8 14.6l-.4 3.9-1.4-4.6 10.3-6.5-8.5 7.2z"/></svg></i><span data-i="tg"></span></a>
+<button class="opt" id="oCopy" type="button"><i style="background:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--card)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></i><span data-i="copy"></span></button>
 </div>
-<div class="hint2" id="shH">"ملف PDF" بيفتح قائمة المشاركة في موبايلك، تختار منها واتساب أو أي تطبيق. واتساب وتيليجرام هنا بيبعتوا التقرير كنص.</div>
-<button class="x" id="shX" type="button">إغلاق</button>
+<div class="hint2" data-i="shareHint"></div>
+<button class="x" id="shX" type="button" data-i="close"></button>
 </div>
 </div>
+
+<!-- settings sheet -->
 <div class="ov" id="ovM" role="dialog" aria-modal="true" aria-labelledby="mT">
 <div class="sh">
 <div class="grab"></div>
-<h3 id="mT">الإعدادات</h3>
+<h3 id="mT" data-i="settings"></h3>
 <p id="mUser"></p>
-<button class="x" id="mInvite" type="button" style="background:var(--ink);color:var(--card);border:0">مشاركة رابط التطبيق مع الفروع</button>
-<div class="hint2">مدير الفرع يفتح الرابط ويدخل بالإيميل وكلمة المرور اللي عملتهم له في Firebase.</div>
-<button class="x" id="mOut" type="button">تسجيل الخروج</button>
-<button class="x" id="mX" type="button">إغلاق</button>
+<div class="segrow"><span data-i="language"></span><div class="seg" id="appSeg"><button type="button" data-al2="ar">العربية</button><button type="button" data-al2="en">English</button></div></div>
+<button class="x" id="mInvite" type="button" style="background:var(--ink);color:var(--card);border:0" data-i="invite"></button>
+<div class="hint2" data-i="inviteH"></div>
+<button class="x" id="mOut" type="button" data-i="logout"></button>
+<button class="x" id="mX" type="button" data-i="close"></button>
+<div class="credit">COSMO Cash Count · Created by <b>MO.Atif</b></div>
 </div>
 </div>
+
+<!-- photo viewer -->
+<div class="ov" id="ovP" role="dialog" aria-modal="true" aria-labelledby="pT">
+<div class="sh">
+<div class="grab"></div>
+<h3 id="pT"></h3>
+<p></p>
+<img class="pv" id="pImg" alt="">
+<button class="x del" id="pDel" type="button" data-i="delPhoto"></button>
+<button class="x" id="pX" type="button" data-i="close"></button>
+</div>
+</div>
+
+<!-- scanner -->
+<div class="ed" id="ed" role="dialog" aria-modal="true" aria-labelledby="edT">
+<div class="edTop"><button type="button" id="edL"></button><b id="edT"></b><button type="button" class="pri" id="edR"></button></div>
+<div class="edStage" id="edStage">
+<canvas id="edCv"></canvas>
+<svg id="edSvg"><polygon id="edPoly" fill="#b8f5d026" stroke="#b8f5d0" stroke-width="2"/></svg>
+<div class="hd" data-k="0"></div><div class="hd" data-k="1"></div><div class="hd" data-k="2"></div><div class="hd" data-k="3"></div>
+<div class="edBusy" id="edBusy"><span data-i="processing"></span></div>
+</div>
+<div class="edBot" id="edB1">
+<p data-i="edHint"></p>
+<div class="edRow"><button type="button" id="edRot" data-i="rotate"></button><button type="button" id="edAuto" data-i="auto"></button><button type="button" id="edFull" data-i="full"></button></div>
+</div>
+<div class="edBot" id="edB2" hidden>
+<div class="edRow" id="edTypes"><button type="button" data-ty="recon" data-i="recon"></button><button type="button" data-ty="invoice" data-i="invoice"></button></div>
+<div class="edRow" id="edModes"><button type="button" data-md="scan" data-i="fScan"></button><button type="button" data-md="color" data-i="fColor"></button><button type="button" data-md="orig" data-i="fOrig"></button></div>
+</div>
+</div>
+
 <script>
 {
 const $=i=>document.getElementById(i);
+
+/* ---------- translations ---------- */
+const D={
+ar:{appTitle:'جرد درج الكاش',appSub:'إغلاق الوردية ومطابقة فوديكس',settings:'الإعدادات',branch:'الفرع',branchPh:'اسم الفرع',shift:'الوردية',am:'صباحية',pm:'مسائية',night:'ليلية',
+cashier:'الكاشير',namePh:'الاسم',empId:'الرقم الوظيفي',empIdPh:'رقم الكاشير',counter:'القائم بالجرد',counterPh:'اسم القائم بالجرد',cur:'ر.س',
+s1:'الكاش في فوديكس',s1h:'من تقرير إغلاق الدرج',open:'رصيد الافتتاح',openH:'العهدة اللي بدأت بيها الوردية',sales:'مبيعات الكاش',salesF:'مبيعات الكاش (فوديكس)',other:'حركات أخرى (إيداع، سحب، مرتجع)',
+payin:'إيداع في الدرج',payout:'سحب من الدرج',refund:'مرتجعات نقدية',expTot:'المفروض يكون في الدرج',expected:'المتوقع في الدرج',
+s2:'عدّ الدرج',s2h:'عدد كل فئة',notes:'الورق',coins:'المعدن',actTot:'المعدود فعلياً',sar:'ريال',halala:'هللة',minus:'ناقص',plus:'زائد',qty:'عدد',
+s3:'الشبكة',s3h:'فوديكس مقابل جهاز الشبكة',foodics:'فوديكس',terminal:'الجهاز',diffH:'الفرق',card:'البطاقة',total:'الإجمالي',mada:'مدى',visa:'فيزا',mc:'ماستركارد',cardTot:'فرق الشبكة الإجمالي',
+s4:'صور الإثبات',s4h:'الروكنسيل والفواتير',shotRec:'تصوير الروكنسيل',shotInv:'تصوير فاتورة',fromGal:'أو اختار صور من المعرض',recon:'روكنسيل',invoice:'فاتورة',
+noPhotos:'لسه مفيش صور. صوّر الروكنسيل والفواتير هنا، وهتنزل في ملف الـ PDF مع التقرير.',
+s5:'النتيجة',enterNums:'أدخل الأرقام',match:'الكاش مطابق',short:'عجز في الكاش',over:'زيادة في الكاش',stMatch:'مطابق',stShort:'عجز',stOver:'زيادة',
+lExp:'الكاش المتوقع (فوديكس)',lAct:'الكاش المعدود',lCard:'فرق الشبكة',notePh:'ملاحظة (سبب العجز أو الزيادة)',noteL:'ملاحظة',
+s6:'التوقيعات',s6h:'وقّع بصباعك في المربع',sigCashier:'توقيع الكاشير',sigCounter:'توقيع القائم بالجرد',clear:'مسح',signHere:'وقّع هنا',
+hist:'سجل الجرد',allBr:'كل الفروع',loading:'جاري التحميل…',date:'التاريخ',cash:'الكاش',
+save:'حفظ ومشاركة',newC:'جرد جديد',shareT:'مشاركة التقرير',repLang:'لغة التقرير',wa:'واتساب',tg:'تيليجرام',pdf:'ملف PDF',copy:'نسخ',close:'إغلاق',
+shareHint:'"ملف PDF" فيه التقرير كامل بالتوقيعات وصور الإثبات، وبيفتح قائمة المشاركة في موبايلك. واتساب وتيليجرام هنا بيبعتوا التقرير كنص بس من غير صور.',
+language:'اللغة',invite:'مشاركة رابط التطبيق مع الفروع',inviteH:'مدير الفرع يفتح الرابط ويدخل بالإيميل وكلمة المرور اللي عملتهم له في Firebase.',logout:'تسجيل الخروج',
+delPhoto:'حذف الصورة',delAsk:'تحذف الصورة دي؟',
+setupT:'إعداد التطبيق',setupP:'الخطوة دي مرة واحدة بس. الصق هنا كود الإعداد (firebaseConfig) اللي نسخته من Firebase.',cfgSave:'حفظ ومتابعة',cfgBad:'مش لاقي apiKey و projectId و appId في الكود. انسخ الكود كله من Firebase.',cfgWrong:'كود الإعداد غلط، الصقه تاني.',
+loginT:'تسجيل الدخول',loginP:'ادخل بالإيميل وكلمة المرور اللي عملها لك صاحب الحساب.',email:'الإيميل',pass:'كلمة المرور',enterBtn:'دخول',wrongCred:'الإيميل أو كلمة المرور غلط.',noNet:'مفيش إنترنت.',loginFail:'تعذّر الدخول',
+offlineBoot:'مفيش إنترنت. الجرد هيتحفظ على الجهاز لحد ما النت يرجع.',slow:'السجل بيتحمل ببطء… اتأكد من الإنترنت.',noRead:'مفيش صلاحية لقراءة السجل. راجع قواعد Firestore.',loadFail:'تعذّر تحميل السجل.',
+noneBranch:'لا يوجد جرد لهذا الفرع.',noneYet:'لا يوجد جرد محفوظ بعد.',shared:'سجل مشترك بين الفروع',localOnly:'محفوظ على هذا الجهاز فقط',tapRow:'اضغط على أي صف لمشاركته',
+needNums:'أدخل أرقام الجرد الأول',needBranch:'اكتب اسم الفرع الأول',sigMissing:'التوقيعات لسه ناقصة. تحفظ من غير توقيع؟',
+svShared:'تم الحفظ في السجل المشترك ✓',svQueued:'اتحفظ، وهيترفع أول ما النت يرجع ✓',svLocal:'تم الحفظ على هذا الجهاز ✓',svDenied:'مفيش صلاحية للحفظ، راجع قواعد Firestore',svFail:'تعذّر الحفظ',
+phDenied:'الجرد اتحفظ، بس الصور ما اترفعتش للسجل المشترك (لازم تضيف قاعدة count_photos في Firestore). الصور موجودة في ملف PDF على الجهاز ده.',
+pdfPrep:'جاري تجهيز ملف PDF…',pdfFail:'تعذّر إنشاء PDF',pdfDl:'تم تحميل الملف، ابعته من الواتساب كمستند',copied:'تم النسخ، الصقه في أي محادثة',copyNA:'النسخ غير متاح',newDone:'جرد جديد',linkCopied:'تم نسخ الرابط',
+inviteTxt:'رابط تطبيق COSMO لجرد الكاش:',inviteTxt2:'افتحه، وبعدين من قائمة المتصفح اختار "إضافة إلى الشاشة الرئيسية".',
+photoAdded:'تمت إضافة الصورة ✓',imgFail:'تعذّر فتح الصورة',processing:'جاري المعالجة…',
+edCrop:'حدد أطراف الورقة',edRes:'شكل السكان',edHint:'اسحب النقط الأربعة على أطراف الورقة بالظبط',rotate:'تدوير ↻',auto:'تحديد تلقائي',full:'الصورة كاملة',
+cancel:'إلغاء',next:'التالي',back:'رجوع',usePhoto:'حفظ الصورة',fScan:'سكان أبيض وأسود',fColor:'ألوان واضحة',fOrig:'الأصلية',
+signed:'التوقيع',yes:'✓',no:'—',photosN:'صور الإثبات',inPdf:'موجودة في ملف PDF',time:'الوقت',sigBy:'الاسم',page:'صفحة'},
+en:{appTitle:'Cash Count',appSub:'Shift close & Foodics reconciliation',settings:'Settings',branch:'Branch',branchPh:'Branch name',shift:'Shift',am:'Morning',pm:'Evening',night:'Night',
+cashier:'Cashier',namePh:'Name',empId:'Employee ID',empIdPh:'Cashier ID',counter:'Counted by',counterPh:'Name of person counting',cur:'SAR',
+s1:'Cash in Foodics',s1h:'Drawer close report',open:'Opening float',openH:'Cash the shift started with',sales:'Cash sales',salesF:'Cash sales (Foodics)',other:'Other movements (pay in, pay out, returns)',
+payin:'Pay in',payout:'Pay out',refund:'Cash returns',expTot:'Should be in the drawer',expected:'Expected in drawer',
+s2:'Count the drawer',s2h:'Quantity of each denomination',notes:'Notes',coins:'Coins',actTot:'Actually counted',sar:'SAR',halala:'halala',minus:'Minus',plus:'Plus',qty:'Count of',
+s3:'Cards',s3h:'Foodics vs card terminal',foodics:'Foodics',terminal:'Terminal',diffH:'Diff',card:'Card',total:'Total',mada:'mada',visa:'Visa',mc:'Mastercard',cardTot:'Total card difference',
+s4:'Proof photos',s4h:'Reconciliation & invoices',shotRec:'Scan reconciliation',shotInv:'Scan invoice',fromGal:'or pick photos from the gallery',recon:'Reconciliation',invoice:'Invoice',
+noPhotos:'No photos yet. Scan the reconciliation and invoices here; they go into the PDF with the report.',
+s5:'Result',enterNums:'Enter the numbers',match:'Cash matches',short:'Cash shortage',over:'Cash overage',stMatch:'Matches',stShort:'Short',stOver:'Over',
+lExp:'Expected cash (Foodics)',lAct:'Counted cash',lCard:'Card difference',notePh:'Note (reason for shortage or overage)',noteL:'Note',
+s6:'Signatures',s6h:'Sign with your finger in the box',sigCashier:'Cashier signature',sigCounter:'Counted by signature',clear:'Clear',signHere:'Sign here',
+hist:'Count history',allBr:'All branches',loading:'Loading…',date:'Date',cash:'Cash',
+save:'Save & share',newC:'New count',shareT:'Share report',repLang:'Report language',wa:'WhatsApp',tg:'Telegram',pdf:'PDF file',copy:'Copy',close:'Close',
+shareHint:'"PDF file" has the full report with signatures and proof photos, and opens your phone\'s share menu. WhatsApp and Telegram here send the report as text only, without photos.',
+language:'Language',invite:'Share the app link with branches',inviteH:'The branch manager opens the link and signs in with the email and password you created for them in Firebase.',logout:'Sign out',
+delPhoto:'Delete photo',delAsk:'Delete this photo?',
+setupT:'App setup',setupP:'You only do this once. Paste the setup code (firebaseConfig) you copied from Firebase.',cfgSave:'Save and continue',cfgBad:'Could not find apiKey, projectId and appId. Copy the whole code from Firebase.',cfgWrong:'The setup code is wrong, paste it again.',
+loginT:'Sign in',loginP:'Sign in with the email and password the account owner created for you.',email:'Email',pass:'Password',enterBtn:'Sign in',wrongCred:'Wrong email or password.',noNet:'No internet.',loginFail:'Could not sign in',
+offlineBoot:'No internet. Counts are saved on this device until the connection is back.',slow:'History is loading slowly… check the internet.',noRead:'No permission to read history. Check the Firestore rules.',loadFail:'Could not load history.',
+noneBranch:'No counts for this branch.',noneYet:'No saved counts yet.',shared:'Shared history across branches',localOnly:'Saved on this device only',tapRow:'Tap a row to share it',
+needNums:'Enter the count first',needBranch:'Enter the branch name first',sigMissing:'Signatures are missing. Save without them?',
+svShared:'Saved to shared history ✓',svQueued:'Saved; it will upload when the internet is back ✓',svLocal:'Saved on this device ✓',svDenied:'No permission to save, check the Firestore rules',svFail:'Could not save',
+phDenied:'The count was saved, but photos were not uploaded to shared history (add a count_photos rule in Firestore). The photos are in the PDF on this device.',
+pdfPrep:'Preparing PDF…',pdfFail:'Could not create the PDF',pdfDl:'File downloaded; send it on WhatsApp as a document',copied:'Copied, paste it in any chat',copyNA:'Copy is not available',newDone:'New count',linkCopied:'Link copied',
+inviteTxt:'COSMO Cash Count app link:',inviteTxt2:'Open it, then choose "Add to Home Screen" from the browser menu.',
+photoAdded:'Photo added ✓',imgFail:'Could not open the image',processing:'Processing…',
+edCrop:'Mark the paper corners',edRes:'Scan look',edHint:'Drag the four dots exactly onto the paper corners',rotate:'Rotate ↻',auto:'Auto detect',full:'Full image',
+cancel:'Cancel',next:'Next',back:'Back',usePhoto:'Save photo',fScan:'Black & white scan',fColor:'Clear color',fOrig:'Original',
+signed:'Signed',yes:'✓',no:'—',photosN:'Proof photos',inPdf:'included in the PDF',time:'Time',sigBy:'Name',page:'Page'}};
+let lang='ar';try{lang=localStorage.getItem('cashcount.lang')==='en'?'en':'ar'}catch(e){}
+const t=(k,L=lang)=>(D[L]&&D[L][k]!=null)?D[L][k]:(D.ar[k]!=null?D.ar[k]:k);
+
+/* ---------- denominations & cards ---------- */
 const N=[500,200,100,50,20,10,5],C=[2,1,0.5,0.25,0.1,0.05];
-const CARDS=[['mada','مدى'],['visa','فيزا'],['mc','ماستركارد']];
-const lbl=v=>v>=1?`${v} <small>ريال</small>`:`${Math.round(v*100)} <small>هللة</small>`;
-const txt=v=>v>=1?v+' ريال':Math.round(v*100)+' هللة';
+const CARDS=['mada','visa','mc'];
+const lbl=v=>v>=1?`${v} <small>${t('sar')}</small>`:`${Math.round(v*100)} <small>${t('halala')}</small>`;
+const txt=(v,L=lang)=>v>=1?v+' '+t('sar',L):Math.round(v*100)+' '+t('halala',L);
 const id=v=>'d'+String(v).replace('.','_');
-const row=v=>`<div class="dn"><b>${lbl(v)}</b><div class="stp"><button type="button" data-s="${id(v)}" data-d="-1" aria-label="ناقص">−</button><input id="${id(v)}" class="calc num" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="عدد ${txt(v)}"><button type="button" data-s="${id(v)}" data-d="1" aria-label="زائد">+</button></div><span class="num" id="${id(v)}s">0.00</span></div>`;
+const row=v=>`<div class="dn"><b data-den="${v}"></b><div class="stp"><button type="button" data-s="${id(v)}" data-d="-1">−</button><input id="${id(v)}" class="calc num" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><button type="button" data-s="${id(v)}" data-d="1">+</button></div><span class="num" id="${id(v)}s">0.00</span></div>`;
 $('notes').innerHTML=N.map(row).join('');$('coins').innerHTML=C.map(row).join('');
-$('cards').innerHTML=CARDS.map(([k,a])=>`<div class="ch"><b>${a}</b><input id="${k}F" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0" aria-label="${a} فوديكس"><input id="${k}T" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0" aria-label="${a} الجهاز"><span class="num" id="${k}D">0.00</span></div>`).join('');
+$('cards').innerHTML=CARDS.map(k=>`<div class="ch"><b data-i="${k}"></b><input id="${k}F" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><input id="${k}T" class="calc num" type="number" inputmode="decimal" step="0.01" placeholder="0"><span class="num" id="${k}D">0.00</span></div>`).join('');
+
+const SHIFTS=['am','pm','night'],OLDSHIFT={'صباحية':'am','مسائية':'pm','ليلية':'night'};
+const shiftKey=v=>OLDSHIFT[v]||v;
+const shiftName=(v,L=lang)=>SHIFTS.includes(shiftKey(v))?t(shiftKey(v),L):(v||'-');
+
 const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-$('today').textContent=now.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
 const f=x=>(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sg=x=>(x>0?'+':'')+f(x);
 const n=i=>parseFloat($(i).value)||0;
 const cls=x=>x>0?'pos':x<0?'neg':'zero';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newId=()=>today+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let curId=newId(),cur={};
+const pid=()=>Math.random().toString(36).slice(2,9);
+let curId=newId(),cur={},photos=[],savedPids=new Set();
+const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._);e._=setTimeout(()=>e.classList.remove('on'),3600)};
+
 try{const b=localStorage.getItem('cashcount.branch');if(b&&!$('branch').value)$('branch').value=b}catch(e){}
 $('branch').addEventListener('change',()=>{try{localStorage.setItem('cashcount.branch',$('branch').value.trim())}catch(e){}});
+
+/* ---------- small IndexedDB store (photos are too big for localStorage) ---------- */
+const idb=(()=>{let p;const db=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('cashcount',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const run=(m,fn)=>db().then(d=>new Promise((ok,no)=>{const tx=d.transaction('kv',m),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>no(tx.error)}));
+return{get:k=>run('readonly',s=>s.get(k)).catch(()=>undefined),set:(k,v)=>run('readwrite',s=>s.put(v,k)).catch(()=>{}),del:k=>run('readwrite',s=>s.delete(k)).catch(()=>{})}})();
+
+/* ---------- calculation ---------- */
 function calc(){
 const exp=n('open')+n('sales')+n('payin')-n('payout')-n('refund');
 let act=0;
 [...N,...C].forEach(v=>{const s=n(id(v))*v;act+=s;const e=$(id(v)+'s');e.textContent=f(s);e.className='num'+(s?' on':'')});
 let cf=0,ct=0;const cards={};
-CARDS.forEach(([k])=>{const F=n(k+'F'),T=n(k+'T'),D=Math.round((T-F)*100)/100;cf+=F;ct+=T;cards[k]={f:F,t:T,d:D};const e=$(k+'D');e.textContent=sg(D);e.className='num '+((F||T)?cls(D):'')});
+CARDS.forEach(k=>{const F=n(k+'F'),T=n(k+'T'),Dd=Math.round((T-F)*100)/100;cf+=F;ct+=T;cards[k]={f:F,t:T,d:Dd};const e=$(k+'D');e.textContent=sg(Dd);e.className='num '+((F||T)?cls(Dd):'')});
 const diff=Math.round((act-exp)*100)/100,cd=Math.round((ct-cf)*100)/100;
 $('vExp').textContent=$('lExp').textContent=f(exp);$('vAct').textContent=$('lAct').textContent=f(act);
 $('vCard').textContent=$('lCard').textContent=sg(cd);$('vCard').className=$('lCard').className='num '+((cf||ct)?cls(cd):'');
 const r=$('res');
-if(!exp&&!act){r.className='res';$('rLbl').textContent='أدخل الأرقام';$('rVal').textContent='0.00'}
-else if(diff===0){r.className='res ok';$('rLbl').textContent='الكاش مطابق';$('rVal').textContent='✓ 0.00'}
-else if(diff<0){r.className='res bad';$('rLbl').textContent='عجز في الكاش';$('rVal').textContent=f(-diff)}
-else{r.className='res warn';$('rLbl').textContent='زيادة في الكاش';$('rVal').textContent=f(diff)}
+if(!exp&&!act){r.className='res';$('rLbl').textContent=t('enterNums');$('rVal').textContent='0.00'}
+else if(diff===0){r.className='res ok';$('rLbl').textContent=t('match');$('rVal').textContent='✓ 0.00'}
+else if(diff<0){r.className='res bad';$('rLbl').textContent=t('short');$('rVal').textContent=f(-diff)}
+else{r.className='res warn';$('rLbl').textContent=t('over');$('rVal').textContent=f(diff)}
 const counts={};[...N,...C].forEach(v=>{if(n(id(v)))counts[id(v)]=n(id(v))});
 cur={exp,act,diff,cf,ct,cd,cards,counts};
+$('sgCn').textContent=$('cashier').value.trim();$('sgKn').textContent=$('counter').value.trim();
 }
-document.addEventListener('input',e=>{if(e.target.classList.contains('calc'))calc()});
+document.addEventListener('input',e=>{if(e.target.classList.contains('calc')||e.target.id==='cashier'||e.target.id==='counter')calc()});
 document.addEventListener('click',e=>{
 const b=e.target.closest('[data-s]');if(b){const i=$(b.dataset.s);i.value=Math.max(0,(parseInt(i.value)||0)+ +b.dataset.d)||'';i.dispatchEvent(new Event('input',{bubbles:true}))}
-const t=e.target.closest('[data-t]');if(t){document.querySelectorAll('[data-t]').forEach(x=>{x.setAttribute('aria-selected',x===t);$(x.dataset.t).hidden=x!==t})}
+const tb=e.target.closest('[data-t]');if(tb){document.querySelectorAll('[data-t]').forEach(x=>{x.setAttribute('aria-selected',x===tb);$(x.dataset.t).hidden=x!==tb})}
 });
-const status=d=>d===0?'مطابق':d<0?'عجز '+f(-d):'زيادة '+f(d);
-const rec=()=>({date:today,ts:Date.now(),branch:$('branch').value.trim(),shift:$('shift').value,cashier:$('cashier').value.trim(),
-open:n('open'),sales:n('sales'),payin:n('payin'),payout:n('payout'),refund:n('refund'),exp:cur.exp,act:cur.act,diff:cur.diff,
-cards:cur.cards,cf:cur.cf,ct:cur.ct,cd:cur.cd,counts:cur.counts,note:$('note').value.trim()});
-function report(r){
-const L=['*جرد درج الكاش*',`${r.branch||'-'} | ${r.date} | ${r.shift} | ${r.cashier||'-'}`,'',
-`رصيد الافتتاح: ${f(r.open)}`,`مبيعات الكاش: ${f(r.sales)}`];
-if(r.payin||r.payout||r.refund)L.push(`إيداع ${f(r.payin)} | سحب ${f(r.payout)} | مرتجع ${f(r.refund)}`);
-L.push(`المتوقع: ${f(r.exp)}`,`المعدود: ${f(r.act)}`,`*الكاش: ${status(r.diff)}*`);
-if(r.cf||r.ct){L.push('','*الشبكة (فوديكس / الجهاز / الفرق)*');CARDS.forEach(([k,a])=>{const c=r.cards[k];if(c.f||c.t)L.push(`${a}: ${f(c.f)} / ${f(c.t)} / ${sg(c.d)}`)});L.push(`الإجمالي: ${f(r.cf)} / ${f(r.ct)} / ${sg(r.cd)}`)}
-const dn=[...N,...C].filter(v=>r.counts[id(v)]).map(v=>`${txt(v)} × ${r.counts[id(v)]} = ${f(r.counts[id(v)]*v)}`);
-if(dn.length)L.push('','الفئات:',...dn);
-if(r.note)L.push('','ملاحظة: '+r.note);
-return L.join('\n');
+const status=(d,L=lang)=>d===0?t('stMatch',L):d<0?t('stShort',L)+' '+f(-d):t('stOver',L)+' '+f(d);
+
+/* ---------- signature pads ---------- */
+function makePad(el,onCh){
+const cv=el.querySelector('canvas'),ph=el.querySelector('.ph'),ctx=cv.getContext('2d');let S=[],cur=null;
+const line=(x,pts,w,h,lw,col)=>{x.lineWidth=lw;x.lineCap=x.lineJoin='round';x.strokeStyle=col;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));if(pts.length===1)x.lineTo(pts[0][0]*w+.5,pts[0][1]*h+.5);x.stroke()};
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const col=getComputedStyle(document.body).color,r=cv.getBoundingClientRect().width||1;S.forEach(p=>line(ctx,p,cv.width,cv.height,2.6*cv.width/r,col));ph.style.display=S.length?'none':''}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
+const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*1000)/1000,Math.round(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))*1000)/1000]};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cur=[pt(e)];S.push(cur);draw()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(v=>cur.push(pt(v)));draw()});
+const end=()=>{if(cur){cur=null;onCh()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+if(window.ResizeObserver)new ResizeObserver(size).observe(cv);else addEventListener('resize',size);
+return{size,draw,get:()=>S,has:()=>S.length>0,set:v=>{S=Array.isArray(v)?v:[];draw()},clear:()=>{S=[];draw();onCh()},
+png:()=>{if(!S.length)return'';const o=document.createElement('canvas');o.width=600;o.height=200;const x=o.getContext('2d');S.forEach(p=>line(x,p,600,200,4.5,'#121413'));return o.toDataURL('image/png')}};
 }
-/* ---------- PDF: draw report on canvas, wrap JPEG in a one-page A4 PDF ---------- */
-async function drawReport(r){
-try{await document.fonts.load('700 40px "IBM Plex Sans Arabic"');await document.fonts.load('400 30px "IBM Plex Sans Arabic"')}catch(e){}
-const W=1240,H=1754,P=80,cv=document.createElement('canvas');cv.width=W;cv.height=H;
-const x=cv.getContext('2d'),FN='"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif';
-const T=(s,X,Y,o={})=>{x.font=`${o.w||400} ${o.s||28}px ${FN}`;x.fillStyle=o.c||'#121413';x.direction=o.d||'rtl';x.textAlign=o.a||'right';x.fillText(s,X,Y)};
-const V=(s,X,Y,o={})=>T(s,X,Y,{...o,d:'ltr',a:o.a||'left'});
-const rr=(X,Y,w,h,rad,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,Y,w,h,rad);x.fill()};
-const hr=y=>{x.fillStyle='#e6e8e7';x.fillRect(P,y,W-2*P,2)};
-x.fillStyle='#fff';x.fillRect(0,0,W,H);
-x.fillStyle='#121413';x.fillRect(0,0,W,230);
-T('تقرير جرد درج الكاش',W-P,105,{s:58,w:700,c:'#fff'});
-T(`${r.branch||'—'}  •  ${r.shift}  •  ${r.cashier||'—'}`,W-P,165,{s:30,c:'#b9c0bc'});
-rr(P,70,220,56,28,'#b8f5d0');V(r.date,P+110,108,{s:28,w:600,c:'#0b3b22',a:'center'});
-let y=275;
-const st=r.diff===0?['#e3f8ec','#0f7a43','الكاش مطابق','✓ 0.00']:r.diff<0?['#fdecea','#c0362c','عجز في الكاش',f(-r.diff)]:['#fff3dc','#9a6200','زيادة في الكاش',f(r.diff)];
-rr(P,y,W-2*P,170,24,st[0]);T(st[2],W-P-40,y+70,{s:34,w:700,c:st[1]});V(st[3]+' SAR',P+40,y+112,{s:64,w:700,c:st[1]});
-if(r.cf||r.ct){const nc=r.cd>0?'#9a6200':r.cd<0?'#c0362c':'#0f7a43';T('فرق الشبكة: '+sg(r.cd),W-P-40,y+130,{s:28,w:600,c:nc})}
-y+=225;
-T('الكاش',W-P,y,{s:36,w:700});y+=20;
-const rows=[['رصيد الافتتاح',r.open],['مبيعات الكاش (فوديكس)',r.sales]];
-if(r.payin)rows.push(['إيداع في الدرج',r.payin]);if(r.payout)rows.push(['سحب من الدرج',-r.payout]);if(r.refund)rows.push(['مرتجعات نقدية',-r.refund]);
-rows.push(['المتوقع في الدرج',r.exp,1],['المعدود فعلياً',r.act,1]);
-rows.forEach(([l,v,b])=>{hr(y);y+=50;T(l,W-P,y,{s:28,w:b?700:400});V(f(v),P,y,{s:28,w:b?700:500});y+=18});
-y+=75;
+const padC=makePad($('sigC'),()=>saveDraft()),padK=makePad($('sigK'),()=>saveDraft());
+document.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>(b.dataset.clr==='C'?padC:padK).clear()));
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{padC.draw();padK.draw()});
+
+/* ---------- scanner: load, detect paper, perspective-correct, enhance ---------- */
+async function loadImg(file){
+const url=URL.createObjectURL(file);
+try{const im=new Image();im.src=url;await im.decode();
+const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c}
+finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+const fullQ=c=>[{x:0,y:0},{x:c.width,y:0},{x:c.width,y:c.height},{x:0,y:c.height}];
+const insetQ=c=>{const a=c.width*.04,b=c.height*.04;return[{x:a,y:b},{x:c.width-a,y:b},{x:c.width-a,y:c.height-b},{x:a,y:c.height-b}]};
+function quadArea(q){let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];s+=a.x*b.y-b.x*a.y}return Math.abs(s)/2}
+function detect(c){
+try{
+const s=Math.min(1,180/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*s)),h=Math.max(8,Math.round(c.height*s));
+const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);
+const d=x.getImageData(0,0,w,h).data,N2=w*h,g=new Uint8Array(N2),hist=new Array(256).fill(0);
+for(let i=0;i<N2;i++){g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;hist[g[i]]++}
+let sum=0;for(let v=0;v<256;v++)sum+=v*hist[v];
+let sB=0,wB=0,best=0,th=128;
+for(let v=0;v<256;v++){wB+=hist[v];if(!wB)continue;const wF=N2-wB;if(!wF)break;sB+=v*hist[v];const mB=sB/wB,mF=(sum-sB)/wF,bv=wB*wF*(mB-mF)*(mB-mF);if(bv>best){best=bv;th=v}}
+const lab=new Int32Array(N2),st=new Int32Array(N2);let bestN=0,bestL=0,L=0;
+for(let p=0;p<N2;p++){if(g[p]<=th||lab[p])continue;L++;let sp=0,cnt=0;st[sp++]=p;lab[p]=L;
+while(sp){const q=st[--sp];cnt++;const qx=q%w;
+if(qx>0&&!lab[q-1]&&g[q-1]>th){lab[q-1]=L;st[sp++]=q-1}
+if(qx<w-1&&!lab[q+1]&&g[q+1]>th){lab[q+1]=L;st[sp++]=q+1}
+if(q>=w&&!lab[q-w]&&g[q-w]>th){lab[q-w]=L;st[sp++]=q-w}
+if(q<N2-w&&!lab[q+w]&&g[q+w]>th){lab[q+w]=L;st[sp++]=q+w}}
+if(cnt>bestN){bestN=cnt;bestL=L}}
+if(bestN<N2*.12||bestN>N2*.95)return insetQ(c);
+let tl,tr,br,bl,a1=1e9,a2=-1e9,a3=-1e9,a4=1e9;
+for(let p=0;p<N2;p++){if(lab[p]!==bestL)continue;const px=p%w,py=(p/w)|0,su=px+py,df=px-py;
+if(su<a1){a1=su;tl=[px,py]}if(su>a2){a2=su;br=[px,py]}if(df>a3){a3=df;tr=[px,py]}if(df<a4){a4=df;bl=[px,py]}}
+const sx=c.width/w,sy=c.height/h,q=[tl,tr,br,bl].map(([a,b])=>({x:Math.min(c.width,(a+.5)*sx),y:Math.min(c.height,(b+.5)*sy)}));
+return quadArea(q)>c.width*c.height*.1?q:insetQ(c);
+}catch(e){return insetQ(c)}
+}
+function orderQ(q){
+const cx=q.reduce((s,p)=>s+p.x,0)/4,cy=q.reduce((s,p)=>s+p.y,0)/4;
+const o=q.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+let i0=0;o.forEach((p,i)=>{if(p.x+p.y<o[i0].x+o[i0].y)i0=i});
+return[0,1,2,3].map(i=>o[(i0+i)%4]);
+}
+function solve8(A,b){
+for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;
+[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
+for(let r=i+1;r<8;r++){const fct=A[r][i]/A[i][i];for(let c=i;c<8;c++)A[r][c]-=fct*A[i][c];b[r]-=fct*b[i]}}
+const x=new Array(8).fill(0);for(let i=7;i>=0;i--){let s=b[i];for(let c=i+1;c<8;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x;
+}
+function homog(from,to){const A=[],b=[];for(let i=0;i<4;i++){const[u,v]=from[i],[X,Y]=to[i];
+A.push([u,v,1,0,0,0,-u*X,-v*X]);b.push(X);A.push([0,0,0,u,v,1,-u*Y,-v*Y]);b.push(Y)}return solve8(A,b)}
+function warp(c,q0,maxSide=1800){
+const q=orderQ(q0),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let W=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),H=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
+const s=Math.min(1,maxSide/Math.max(W,H));W=Math.max(16,Math.round(W*s));H=Math.max(16,Math.round(H*s));
+const h=homog([[0,0],[W,0],[W,H],[0,H]],q.map(p=>[p.x,p.y]));
+const sw=c.width,sh=c.height,sd=c.getContext('2d').getImageData(0,0,sw,sh).data;
+const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),od=ox.createImageData(W,H),Dd=od.data;
+for(let y=0;y<H;y++){const v=y+.5;for(let x=0;x<W;x++){const u=x+.5,z=h[6]*u+h[7]*v+1;
+let fx=(h[0]*u+h[1]*v+h[2])/z-.5,fy=(h[3]*u+h[4]*v+h[5])/z-.5;
+fx=fx<0?0:fx>sw-1.001?sw-1.001:fx;fy=fy<0?0:fy>sh-1.001?sh-1.001:fy;
+const x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0,i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4,o4=(y*W+x)*4;
+for(let ch=0;ch<3;ch++)Dd[o4+ch]=(sd[i00+ch]*(1-ax)+sd[i10+ch]*ax)*(1-ay)+(sd[i01+ch]*(1-ax)+sd[i11+ch]*ax)*ay;
+Dd[o4+3]=255}}
+ox.putImageData(od,0,0);return o;
+}
+function enhance(c,mode){
+const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);
+if(mode==='orig')return o;
+const W=o.width,H=o.height,im=x.getImageData(0,0,W,H),d=im.data,g=new Float32Array(W*H);
+for(let i=0;i<W*H;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+// estimate paper brightness (shadows, uneven light) with block maxima, then smooth
+const B=Math.max(8,Math.round(Math.max(W,H)/40)),bw=Math.ceil(W/B),bh=Math.ceil(H/B);let bg=new Float32Array(bw*bh);
+for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){let m=0;const y1=Math.min(H,(by+1)*B),x1=Math.min(W,(bx+1)*B);
+for(let y=by*B;y<y1;y+=2)for(let xx=bx*B;xx<x1;xx+=2){const v=g[y*W+xx];if(v>m)m=v}bg[by*bw+bx]=m}
+for(let pass=0;pass<2;pass++){const nb=new Float32Array(bw*bh);for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){let s=0,k=0;
+for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=by+dy,xx=bx+dx;if(yy<0||xx<0||yy>=bh||xx>=bw)continue;s+=bg[yy*bw+xx];k++}nb[by*bw+bx]=s/k}bg=nb}
+const bgAt=(xx,y)=>{let fx=(xx+.5)/B-.5,fy=(y+.5)/B-.5;fx=Math.max(0,Math.min(bw-1,fx));fy=Math.max(0,Math.min(bh-1,fy));
+const x0=fx|0,y0=fy|0,x1=Math.min(bw-1,x0+1),y1=Math.min(bh-1,y0+1),ax=fx-x0,ay=fy-y0;
+return(bg[y0*bw+x0]*(1-ax)+bg[y0*bw+x1]*ax)*(1-ay)+(bg[y1*bw+x0]*(1-ax)+bg[y1*bw+x1]*ax)*ay};
+for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const i=y*W+xx,b=Math.max(40,bgAt(xx,y)),o4=i*4;
+if(mode==='scan'){let r=g[i]/b;r=(r-.45)/(.92-.45);r=r<0?0:r>1?1:r;r=Math.pow(r,1.5);const v=r*255;d[o4]=d[o4+1]=d[o4+2]=v}
+else{for(let ch=0;ch<3;ch++){let r=d[o4+ch]/b;r=(r-.25)/(.95-.25);r=r<0?0:r>1?1:r;d[o4+ch]=Math.pow(r,1.2)*255}}}
+x.putImageData(im,0,0);return o;
+}
+function toJpeg(c){
+let q=c.width*c.height>2.2e6?.7:.78,cv=c,data=cv.toDataURL('image/jpeg',q);
+while(data.length>900000){const k=document.createElement('canvas');k.width=Math.round(cv.width*.82);k.height=Math.round(cv.height*.82);k.getContext('2d').drawImage(cv,0,0,k.width,k.height);cv=k;q=Math.max(.55,q-.05);data=cv.toDataURL('image/jpeg',q)}
+return{data,w:cv.width,h:cv.height};
+}
+const E={stage:1,src:null,q:null,warped:null,view:null,mode:'scan',type:'recon',done:null,sc:1,ox:0,oy:0};
+function edOpen(c,type){return new Promise(res=>{E.src=c;E.q=detect(c);E.type=type;E.mode='scan';E.done=res;E.stage=1;$('ed').classList.add('on');edUi();requestAnimationFrame(edLayout)})}
+function edClose(v){$('ed').classList.remove('on');const d=E.done;E.done=null;E.src=E.warped=E.view=null;d&&d(v)}
+function edUi(){
+const s1=E.stage===1;
+$('edT').textContent=t(s1?'edCrop':'edRes');$('edL').textContent=t(s1?'cancel':'back');$('edR').textContent=t(s1?'next':'usePhoto');
+$('edB1').hidden=!s1;$('edB2').hidden=s1;$('edSvg').style.display=s1?'':'none';
+document.querySelectorAll('#ed .hd').forEach(h=>h.style.display=s1?'':'none');
+document.querySelectorAll('#edTypes [data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===E.type));
+document.querySelectorAll('#edModes [data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===E.mode));
+}
+function edLayout(){
+if(!$('ed').classList.contains('on'))return;
+const c=E.stage===1?E.src:E.view;if(!c)return;
+const R=$('edStage').getBoundingClientRect(),pad=E.stage===1?28:10;
+const sc=Math.min((R.width-2*pad)/c.width,(R.height-2*pad)/c.height),w=c.width*sc,h=c.height*sc;
+E.sc=sc;E.ox=(R.width-w)/2;E.oy=(R.height-h)/2;
+const cv=$('edCv'),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));
+cv.style.left=E.ox+'px';cv.style.top=E.oy+'px';cv.style.width=w+'px';cv.style.height=h+'px';
+const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,cv.width,cv.height);
+edHandles();
+}
+function edHandles(){
+if(E.stage!==1)return;
+const P=E.q.map(p=>[E.ox+p.x*E.sc,E.oy+p.y*E.sc]);
+document.querySelectorAll('#ed .hd').forEach(h=>{const[a,b]=P[+h.dataset.k];h.style.left=a+'px';h.style.top=b+'px'});
+$('edPoly').setAttribute('points',P.map(p=>p.join(',')).join(' '));
+}
+document.querySelectorAll('#ed .hd').forEach(h=>{
+h.addEventListener('pointerdown',e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}h._d=1});
+h.addEventListener('pointermove',e=>{if(!h._d)return;const R=$('edStage').getBoundingClientRect();
+E.q[+h.dataset.k]={x:Math.max(0,Math.min(E.src.width,(e.clientX-R.left-E.ox)/E.sc)),y:Math.max(0,Math.min(E.src.height,(e.clientY-R.top-E.oy)/E.sc))};edHandles()});
+const up=()=>h._d=0;h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+});
+const busy=(on)=>$('edBusy').classList.toggle('on',on);
+const later=fn=>{busy(true);setTimeout(()=>{try{fn()}finally{busy(false)}},40)};
+$('edL').addEventListener('click',()=>{if(E.stage===1)edClose(null);else{E.stage=1;edUi();edLayout()}});
+$('edR').addEventListener('click',()=>{
+if(E.stage===1)later(()=>{E.warped=warp(E.src,E.q);E.view=enhance(E.warped,E.mode);E.stage=2;edUi();edLayout()});
+else later(()=>{const j=toJpeg(E.view);edClose({type:E.type,...j})});
+});
+$('edRot').addEventListener('click',()=>later(()=>{const s=E.src,o=document.createElement('canvas');o.width=s.height;o.height=s.width;const x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);E.src=o;E.q=detect(o);edLayout()}));
+$('edAuto').addEventListener('click',()=>{E.q=detect(E.src);edHandles()});
+$('edFull').addEventListener('click',()=>{E.q=fullQ(E.src);edHandles()});
+document.querySelectorAll('#edTypes [data-ty]').forEach(b=>b.addEventListener('click',()=>{E.type=b.dataset.ty;edUi()}));
+document.querySelectorAll('#edModes [data-md]').forEach(b=>b.addEventListener('click',()=>{if(E.mode===b.dataset.md)return;E.mode=b.dataset.md;edUi();later(()=>{E.view=enhance(E.warped,E.mode);edLayout()})}));
+addEventListener('resize',()=>edLayout());
+
+/* ---------- photos list ---------- */
+let camType='recon';
+document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>{camType=b.dataset.cam;$('fCam').click()}));
+$('bGal').addEventListener('click',()=>{camType='invoice';$('fGal').click()});
+async function addFiles(files,type){
+for(const fl of files){let c;try{c=await loadImg(fl)}catch(e){toast(t('imgFail'));continue}
+const res=await edOpen(c,type);
+if(res){photos.push({id:pid(),type:res.type,data:res.data,w:res.w,h:res.h});savePhotosDraft();drawThumbs();toast(t('photoAdded'))}}
+}
+for(const i of['fCam','fGal'])$(i).addEventListener('change',e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)addFiles(fl,camType)});
+const photoLabels=list=>{const cnt={};return list.map(p=>{cnt[p.type]=(cnt[p.type]||0)+1;return cnt[p.type]})};
+function drawThumbs(){
+const el=$('thumbs');if(!photos.length){el.innerHTML=`<p class="muted">${esc(t('noPhotos'))}</p>`;return}
+const nums=photoLabels(photos);
+el.innerHTML='<div class="tg">'+photos.map((p,i)=>`<button class="th" type="button" data-p="${i}"><img src="${p.data}" alt=""><span>${esc(t(p.type))} ${nums[i]}</span></button>`).join('')+'</div>';
+}
+let viewIdx=-1;
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;viewIdx=+b.dataset.p;const p=photos[viewIdx];
+$('pT').textContent=t(p.type)+' '+photoLabels(photos)[viewIdx];$('pImg').src=p.data;$('ovP').classList.add('on')});
+$('pDel').addEventListener('click',()=>{if(viewIdx<0||!confirm(t('delAsk')))return;photos.splice(viewIdx,1);viewIdx=-1;savePhotosDraft();drawThumbs();closeAll()});
+function savePhotosDraft(){idb.set('draft',{id:curId,photos})}
+
+/* ---------- record & text report ---------- */
+const rec=()=>({id:curId,date:today,ts:Date.now(),branch:$('branch').value.trim(),shift:$('shift').value,cashier:$('cashier').value.trim(),cashierId:$('cashierId').value.trim(),counter:$('counter').value.trim(),
+open:n('open'),sales:n('sales'),payin:n('payin'),payout:n('payout'),refund:n('refund'),exp:cur.exp,act:cur.act,diff:cur.diff,
+cards:cur.cards,cf:cur.cf,ct:cur.ct,cd:cur.cd,counts:cur.counts,note:$('note').value.trim(),
+sigC:padC.png(),sigK:padK.png(),photos:photos.map(p=>({id:p.id,type:p.type}))});
+function report(r,L=lang){
+const tt=k=>t(k,L);
+const Lr=['*COSMO | Cash Count*',`${r.branch||'-'} | ${r.date} | ${shiftName(r.shift,L)}`,
+`${tt('cashier')}: ${r.cashier||'-'}${r.cashierId?' (#'+r.cashierId+')':''}`];
+if(r.counter)Lr.push(`${tt('counter')}: ${r.counter}`);
+Lr.push('',`${tt('open')}: ${f(r.open)}`,`${tt('sales')}: ${f(r.sales)}`);
+if(r.payin||r.payout||r.refund)Lr.push(`${tt('payin')} ${f(r.payin)} | ${tt('payout')} ${f(r.payout)} | ${tt('refund')} ${f(r.refund)}`);
+Lr.push(`${tt('expected')}: ${f(r.exp)}`,`${tt('actTot')}: ${f(r.act)}`,`*${tt('cash')}: ${status(r.diff,L)}*`);
+if(r.cf||r.ct){Lr.push('',`*${tt('s3')} (${tt('foodics')} / ${tt('terminal')} / ${tt('diffH')})*`);CARDS.forEach(k=>{const c=r.cards&&r.cards[k];if(c&&(c.f||c.t))Lr.push(`${tt(k)}: ${f(c.f)} / ${f(c.t)} / ${sg(c.d)}`)});Lr.push(`${tt('total')}: ${f(r.cf)} / ${f(r.ct)} / ${sg(r.cd)}`)}
+const counts=r.counts||{},dn=[...N,...C].filter(v=>counts[id(v)]).map(v=>`${txt(v,L)} × ${counts[id(v)]} = ${f(counts[id(v)]*v)}`);
+if(dn.length)Lr.push('',tt('s2')+':',...dn);
+if(r.note)Lr.push('',tt('noteL')+': '+r.note);
+Lr.push('',`${tt('sigCashier')}: ${r.sigC?'✓':'—'} | ${tt('sigCounter')}: ${r.sigK?'✓':'—'}`);
+if(r.photos&&r.photos.length)Lr.push(`${tt('photosN')}: ${r.photos.length} (${tt('inPdf')})`);
+Lr.push('','_Created by MO.Atif_');
+return Lr.join('\n');
+}
+
+/* ---------- PDF: draw pages on canvas, wrap as JPEGs in a multi-page A4 PDF ---------- */
+const loadData=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
+async function drawReport(r,L,ph){
+try{await Promise.all([document.fonts.load('700 40px "IBM Plex Sans Arabic"'),document.fonts.load('400 30px "IBM Plex Sans Arabic"'),document.fonts.load('600 30px "IBM Plex Sans Arabic"')])}catch(e){}
+const W=1240,H=1754,P=80,FT=H-90,rtl=L==='ar',FN='"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif',tt=k=>t(k,L);
+const pages=[];let x,y=0;
+const fl=a=>a==='right'?'left':a==='left'?'right':a;
+const T=(s,X,Y,o={})=>{x.font=`${o.w||400} ${o.s||28}px ${FN}`;x.fillStyle=o.c||'#121413';x.direction=o.n?'ltr':(rtl?'rtl':'ltr');const a=o.a||'right';x.textAlign=rtl?a:fl(a);x.fillText(String(s),rtl?X:W-X,Y)};
+const V=(s,X,Y,o={})=>T(s,X,Y,{...o,n:1,a:o.a||'left'});
+const fit=(s,maxW,o={})=>{s=String(s??'');x.font=`${o.w||400} ${o.s||28}px ${FN}`;if(x.measureText(s).width<=maxW)return s;while(s.length>1&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);return s+'…'};
+const rr=(X,Y,w,h,rad,c)=>{x.fillStyle=c;x.beginPath();if(x.roundRect)x.roundRect(rtl?X:W-X-w,Y,w,h,rad);else x.rect(rtl?X:W-X-w,Y,w,h);x.fill()};
+const strokeR=(X,Y,w,h,rad,c)=>{x.strokeStyle=c;x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(rtl?X:W-X-w,Y,w,h,rad);else x.rect(rtl?X:W-X-w,Y,w,h);x.stroke()};
+const img=(im,X,Y,w,h)=>{const s=Math.min(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s,lx=X+(w-iw)/2;x.drawImage(im,rtl?lx:W-lx-iw,Y+(h-ih)/2,iw,ih)};
+const hr=yy=>{x.fillStyle='#e6e8e7';x.fillRect(P,yy,W-2*P,2)};
+const brand=(X,Y,s)=>{try{x.letterSpacing=Math.round(s*.14)+'px'}catch(e){}V('COSMO',X,Y,{a:'right',s,w:700,c:'#fff'});try{x.letterSpacing='0px'}catch(e){}};
+function newPage(first){
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');pages.push(cv);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+if(first){
+x.fillStyle='#121413';x.fillRect(0,0,W,250);
+brand(W-P,112,72);
+V('Cash Count',W-P,180,{a:'right',s:36,w:600,c:'#b8f5d0'});
+rr(P,78,240,58,29,'#b8f5d0');V(r.date,P+120,117,{s:28,w:600,c:'#0b3b22',a:'center'});
+y=290;
+}else{
+x.fillStyle='#121413';x.fillRect(0,0,W,130);
+brand(W-P,82,44);
+T(fit(`${r.branch||'—'}  •  ${r.date}  •  Cash Count`,560,{s:26}),P,82,{a:'left',s:26,c:'#b9c0bc'});
+y=190;
+}}
+const need=h=>{if(y+h>FT-10)newPage(false)};
+newPage(true);
+// info box
+const tm=new Date(r.ts||Date.now()),hm=String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0');
+const cells=[[tt('branch'),r.branch||'—'],[tt('shift'),shiftName(r.shift,L)],[tt('time'),hm],[tt('cashier'),r.cashier||'—'],[tt('empId'),r.cashierId||'—'],[tt('counter'),r.counter||'—']];
+rr(P,y,W-2*P,210,22,'#f3f4f3');
+const colW=(W-2*P)/3;
+cells.forEach(([l,v],i)=>{const col=i%3,rw=(i/3)|0,X=W-P-32-col*colW,Y=y+54+rw*100;T(l,X,Y,{s:22,c:'#6b716e'});T(fit(v,colW-50,{s:30,w:600}),X,Y+40,{s:30,w:600})});
+y+=250;
+// status
+const st=!r.exp&&!r.act?['#f3f4f3','#121413',tt('enterNums'),'0.00']:r.diff===0?['#e3f8ec','#0f7a43',tt('match'),'✓ 0.00']:r.diff<0?['#fdecea','#c0362c',tt('short'),f(-r.diff)]:['#fff3dc','#9a6200',tt('over'),f(r.diff)];
+rr(P,y,W-2*P,170,24,st[0]);T(st[2],W-P-40,y+72,{s:36,w:700,c:st[1]});V(st[3]+' SAR',P+40,y+112,{s:64,w:700,c:st[1]});
+if(r.cf||r.ct){const nc=r.cd>0?'#9a6200':r.cd<0?'#c0362c':'#0f7a43';T(tt('lCard')+': ',W-P-40,y+132,{s:28,w:600,c:nc});x.font=`600 28px ${FN}`;const lw=x.measureText(tt('lCard')+': ').width;V(sg(r.cd),W-P-40-lw,y+132,{s:28,w:600,c:nc,a:'right'})}
+y+=230;
+// cash
+T(tt('cash'),W-P,y,{s:36,w:700});y+=20;
+const rows=[[tt('open'),r.open],[tt('salesF'),r.sales]];
+if(r.payin)rows.push([tt('payin'),r.payin]);if(r.payout)rows.push([tt('payout'),-r.payout]);if(r.refund)rows.push([tt('refund'),-r.refund]);
+rows.push([tt('expected'),r.exp,1],[tt('actTot'),r.act,1]);
+rows.forEach(([l,v,b])=>{need(70);hr(y);y+=50;T(l,W-P,y,{s:28,w:b?700:400});V(f(v),P,y,{s:28,w:b?700:500});y+=18});
+y+=70;
+// cards
 if(r.cf||r.ct){
-T('الشبكة',W-P,y,{s:36,w:700});y+=46;
+need(46+5*68+40);
+T(tt('s3'),W-P,y,{s:36,w:700});y+=46;
 const cx=[W-P,780,520,P];
-T('البطاقة',cx[0],y,{s:24,c:'#6b716e'});T('فوديكس',cx[1],y,{s:24,c:'#6b716e',a:'center'});T('الجهاز',cx[2],y,{s:24,c:'#6b716e',a:'center'});T('الفرق',cx[3],y,{s:24,c:'#6b716e',a:'left'});y+=18;
-const cr=CARDS.map(([k,a])=>[a,r.cards[k]]).concat([['الإجمالي',{f:r.cf,t:r.ct,d:r.cd},1]]);
+T(tt('card'),cx[0],y,{s:24,c:'#6b716e'});T(tt('foodics'),cx[1],y,{s:24,c:'#6b716e',a:'center'});T(tt('terminal'),cx[2],y,{s:24,c:'#6b716e',a:'center'});T(tt('diffH'),cx[3],y,{s:24,c:'#6b716e',a:'left'});y+=18;
+const cr=CARDS.map(k=>[tt(k),(r.cards&&r.cards[k])||{f:0,t:0,d:0}]).concat([[tt('total'),{f:r.cf,t:r.ct,d:r.cd},1]]);
 cr.forEach(([a,c,b])=>{hr(y);y+=50;const dc=c.d>0?'#9a6200':c.d<0?'#c0362c':'#0f7a43';
 T(a,cx[0],y,{s:28,w:b?700:500});V(f(c.f),cx[1],y,{s:28,a:'center',w:b?700:400});V(f(c.t),cx[2],y,{s:28,a:'center',w:b?700:400});V(sg(c.d),cx[3],y,{s:28,w:700,c:dc});y+=18});
-y+=75;
+y+=70;
 }
-const dn=[...N,...C].filter(v=>r.counts[id(v)]);
-if(dn.length&&y<H-260){
-T('تفاصيل العد',W-P,y,{s:36,w:700});y+=20;hr(y);y+=44;
-const colW=(W-2*P)/2;
-dn.forEach((v,i)=>{const col=i%2,X=W-P-col*colW;if(col===0&&i)y+=44;
-T(`${txt(v)}  ×  ${r.counts[id(v)]}`,X,y,{s:25});V(f(r.counts[id(v)]*v),X-colW+40,y,{s:25,w:600,c:'#3d4441'})});
-y+=60;
+// denominations
+const counts=r.counts||{},dn=[...N,...C].filter(v=>counts[id(v)]);
+if(dn.length){
+need(130);T(tt('s2'),W-P,y,{s:36,w:700});y+=20;hr(y);y+=46;
+const cw=(W-2*P)/2;
+dn.forEach((v,i)=>{const col=i%2,X=W-P-col*cw;if(col===0&&i)y+=46;if(col===0)need(46);
+T(`${txt(v,L)}  ×  ${counts[id(v)]}`,X,y,{s:25});V(f(counts[id(v)]*v),X-cw+40,y,{s:25,w:600,c:'#3d4441'})});
+y+=66;
 }
-if(r.note&&y<H-150){T('ملاحظة:',W-P,y,{s:28,w:700});x.font=`400 27px ${FN}`;let s=r.note;while(x.measureText(s).width>W-2*P-140&&s.length>4)s=s.slice(0,-2);T(s+(s!==r.note?'…':''),W-P-120,y,{s:27})}
-x.fillStyle='#121413';x.fillRect(0,H-70,W,70);
-T('جرد درج الكاش • مطابقة فوديكس',W-P,H-25,{s:22,c:'#b9c0bc'});V(new Date().toLocaleString('en-GB'),P,H-25,{s:22,c:'#b9c0bc'});
-return cv;
+// note
+if(r.note){
+x.font=`400 27px ${FN}`;const words=r.note.split(/\s+/),lines=[];let ln='';
+words.forEach(w=>{const tst=ln?ln+' '+w:w;if(x.measureText(tst).width>W-2*P-20&&ln){lines.push(ln);ln=w}else ln=tst});if(ln)lines.push(ln);
+need(60+lines.length*40);T(tt('noteL'),W-P,y,{s:30,w:700});y+=46;
+lines.slice(0,8).forEach(l=>{T(l,W-P,y,{s:27});y+=40});y+=30;
 }
-function pdfFromCanvas(cv){
-const b64=cv.toDataURL('image/jpeg',0.9).split(',')[1],bin=atob(b64),img=new Uint8Array(bin.length);
-for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+// signatures
+need(330);
+T(tt('s6'),W-P,y,{s:36,w:700});y+=26;
+const bw=(W-2*P-40)/2,sigs=[[tt('sigCashier'),r.sigC,r.cashier+(r.cashierId?'  #'+r.cashierId:'')],[tt('sigCounter'),r.sigK,r.counter]];
+const sigIm=await Promise.all(sigs.map(s=>loadData(s[1])));
+sigs.forEach(([l,_,nm],i)=>{const X=i===0?W-P-bw:P;rr(X,y,bw,250,20,'#f7f8f7');strokeR(X,y,bw,250,20,'#e6e8e7');
+T(l,X+bw-24,y+44,{s:24,w:600,c:'#6b716e'});
+if(sigIm[i])img(sigIm[i],X+30,y+60,bw-60,120);else T('—',X+bw/2,y+140,{s:40,c:'#b9c0bc',a:'center'});
+x.fillStyle='#d5d8d6';x.fillRect(rtl?X+24:W-X-bw+24,y+190,bw-48,2);
+T(fit(nm||'—',bw-48,{s:24,w:500}),X+bw-24,y+230,{s:24,w:500})});
+y+=290;
+// proof photos: one per page, tall receipts two side by side
+const pl=(ph||[]).filter(p=>p&&p.data);
+if(pl.length){
+const ims=await Promise.all(pl.map(p=>loadData(p.data))),nums=photoLabels(pl);
+let i=0;
+while(i<pl.length){
+if(!ims[i]){i++;continue}
+newPage(false);
+const tall=a=>ims[a]&&ims[a].height/ims[a].width>=1.8;
+const pair=tall(i)&&i+1<pl.length&&tall(i+1);
+const grp=pair?[i,i+1]:[i];
+T(tt('s4')+':  '+grp.map(k=>tt(pl[k].type)+' '+nums[k]).join('  •  '),W-P,y,{s:30,w:700});y+=30;
+const top=y,ah=FT-30-top;
+if(pair){const gw=(W-2*P-30)/2;grp.forEach((k,j)=>{const X=j===0?W-P-gw:P;strokeR(X,top,gw,ah,14,'#e6e8e7');img(ims[k],X+8,top+8,gw-16,ah-16)})}
+else{strokeR(P,top,W-2*P,ah,14,'#e6e8e7');img(ims[i],P+8,top+8,W-2*P-16,ah-16)}
+i+=grp.length;
+}}
+// footers
+const stamp=new Date().toLocaleString('en-GB');
+pages.forEach((cv,i)=>{x=cv.getContext('2d');x.fillStyle='#121413';x.fillRect(0,H-70,W,70);
+V('Created by MO.Atif',W-P,H-25,{a:'right',s:24,w:500,c:'#e3e6e4'});
+V('COSMO Cash Count  •  '+stamp,W/2,H-25,{a:'center',s:20,c:'#9aa19d'});
+V(`${i+1} / ${pages.length}`,P,H-25,{a:'left',s:22,w:600,c:'#b8f5d0'})});
+return pages;
+}
+function pdfFromCanvases(cvs){
 const enc=new TextEncoder(),parts=[],offs=[];let len=0;
 const put=p=>{const u=typeof p==='string'?enc.encode(p):p;parts.push(u);len+=u.length};
-const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n`);body();put('\nendobj\n')};
-const PW=595.28,PH=841.89,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+const obj=(k,body)=>{offs[k]=len;put(`${k} 0 obj\n`);body();put('\nendobj\n')};
+const PW=595.28,PH=841.89,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`,np=cvs.length,total=3+3*np;
 put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
 obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
-obj(2,()=>put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
-obj(3,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
-obj(4,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);put(img);put('\nendstream')});
-obj(5,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
-const xref=len;let t=`xref\n0 6\n0000000000 65535 f \n`;for(let i=1;i<=5;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
-put(t+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+obj(2,()=>put(`<< /Type /Pages /Kids [${cvs.map((_,i)=>(3+3*i)+' 0 R').join(' ')}] /Count ${np} >>`));
+cvs.forEach((cv,i)=>{
+const pg=3+3*i,im=pg+1,ct=pg+2;
+const b64=cv.toDataURL('image/jpeg',0.86).split(',')[1],bin=atob(b64),u8=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
+obj(pg,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+obj(im,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${u8.length} >>\nstream\n`);put(u8);put('\nendstream')});
+obj(ct,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+});
+const xref=len;let s=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)s+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+put(s+`trailer\n<< /Size ${total} /Root 1 0 R /Info << /Title (COSMO Cash Count) /Author (MO.Atif) /Creator (COSMO Cash Count by MO.Atif) >> >>\nstartxref\n${xref}\n%%EOF`);
 return new Blob(parts,{type:'application/pdf'});
 }
+
 /* ---------- Firebase setup, login, shared storage ---------- */
 const CFG_KEY='cashcount.fbcfg',DRAFT_KEY='cashcount.draft';
 const DEFAULT_CFG={apiKey:"AIzaSyC7vbYMDdUXOvZ3tKYMmodifm7EvAhD_Sk",authDomain:"cash-count-1c1b7.firebaseapp.com",projectId:"cash-count-1c1b7",storageBucket:"cash-count-1c1b7.firebasestorage.app",messagingSenderId:"534541162570",appId:"1:534541162570:web:468b4c1310f893c6006eb3"};
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
-let fs=null,auth=null,all=[],dbReady=false,unsub=null,shareRec=null;
-const show=w=>{$('gSetup').classList.toggle('on',w==='setup');$('gLogin').classList.toggle('on',w==='login');$('app').classList.toggle('on',w==='app')};
-function parseCfg(t){
-const o={};const re=/(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)\s*["']?\s*:\s*["']([^"']+)["']/g;let m;
-while((m=re.exec(t)))o[m[1]]=m[2];
-return o.apiKey&&o.projectId&&o.appId?o:null;
-}
+let fs=null,auth=null,all=[],dbReady=false,unsub=null,shareRec=null,histMsg='loading';
+const show=w=>{$('gSetup').classList.toggle('on',w==='setup');$('gLogin').classList.toggle('on',w==='login');$('app').classList.toggle('on',w==='app');if(w==='app')requestAnimationFrame(()=>{padC.size();padK.size()})};
+function parseCfg(s){const o={};const re=/(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)\s*["']?\s*:\s*["']([^"']+)["']/g;let m;while((m=re.exec(s)))o[m[1]]=m[2];return o.apiKey&&o.projectId&&o.appId?o:null}
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 function getCfg(){
 const h=location.hash.match(/setup=([\w-]+)/);
 if(h){try{const c=b64d(h[1]);if(c.apiKey){try{localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch(e){}return c}}catch(e){}}
 try{return JSON.parse(localStorage.getItem(CFG_KEY))||DEFAULT_CFG}catch(e){return DEFAULT_CFG}
 }
 const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+const setHist=k=>{histMsg=k;$('hstat').textContent=t(k)};
 async function boot(){
 const cfg=getCfg();
 if(!cfg){show('setup');return}
-try{for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(FB+f)}
-catch(e){show('app');$('hstat').textContent='مفيش إنترنت. الجرد هيتحفظ على الجهاز لحد ما النت يرجع.';all=loadLocal();drawHist();return}
-try{firebase.apps.length||firebase.initializeApp(cfg)}catch(e){show('setup');$('cfgErr').textContent='كود الإعداد غلط، الصقه تاني.';return}
+try{for(const s of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(FB+s)}
+catch(e){show('app');setHist('offlineBoot');all=loadLocal();drawHist();return}
+try{firebase.apps.length||firebase.initializeApp(cfg)}catch(e){show('setup');$('cfgErr').textContent=t('cfgWrong');return}
 auth=firebase.auth();fs=firebase.firestore();
 try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
 auth.onAuthStateChanged(u=>{
@@ -419,96 +875,173 @@ $('mUser').textContent=u.email||'';show('app');listen();
 }
 function listen(){
 if(unsub)return;
-const timer=setTimeout(()=>{if(!dbReady)$('hstat').textContent='السجل بيتحمل ببطء… اتأكد من الإنترنت.'},10000);
+const timer=setTimeout(()=>{if(!dbReady)setHist('slow')},10000);
 unsub=fs.collection('counts').orderBy('ts','desc').limit(500).onSnapshot({includeMetadataChanges:true},snap=>{
 if(!snap.metadata.fromCache)clearTimeout(timer);
 dbReady=true;all=snap.docs.map(d=>({...d.data(),id:d.id}));drawHist();
-if(snap.metadata.fromCache&&!all.length)$('hstat').textContent='جاري التحميل…';
-},e=>{clearTimeout(timer);$('hstat').textContent=e.code==='permission-denied'?'مفيش صلاحية لقراءة السجل. راجع قواعد Firestore.':'تعذّر تحميل السجل.'});
+if(snap.metadata.fromCache&&!all.length)setHist('loading');
+},e=>{clearTimeout(timer);setHist(e.code==='permission-denied'?'noRead':'loadFail')});
 }
 $('cfgGo').addEventListener('click',()=>{
 const c=parseCfg($('cfgIn').value);
-if(!c){$('cfgErr').textContent='مش لاقي apiKey و projectId و appId في الكود. انسخ الكود كله من Firebase.';return}
+if(!c){$('cfgErr').textContent=t('cfgBad');return}
 try{localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch(e){}
 location.hash='setup='+b64e(c);location.reload();
 });
 $('lForm').addEventListener('submit',async e=>{
 e.preventDefault();$('lErr').textContent='';$('lGo').disabled=true;
 try{await auth.signInWithEmailAndPassword($('lEmail').value.trim(),$('lPass').value);$('lPass').value=''}
-catch(err){$('lErr').textContent=/invalid|wrong|not-found|credential/.test(err.code||'')?'الإيميل أو كلمة المرور غلط.':err.code==='auth/network-request-failed'?'مفيش إنترنت.':'تعذّر الدخول ('+(err.code||'')+')'}
+catch(err){$('lErr').textContent=/invalid|wrong|not-found|credential/.test(err.code||'')?t('wrongCred'):err.code==='auth/network-request-failed'?t('noNet'):t('loginFail')+' ('+(err.code||'')+')'}
 $('lGo').disabled=false;
 });
 const KEY='cashcount.history.v1';
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
-async function saveRec(r){
-if(fs&&auth&&auth.currentUser){
-const p=fs.collection('counts').doc(curId).set({...r,by:auth.currentUser.email||''});
-// with offline persistence the write is queued locally and syncs when online
-const res=await Promise.race([p.then(()=>'shared',e=>e.code==='permission-denied'?'denied':'fail'),new Promise(ok=>setTimeout(()=>ok(navigator.onLine?'shared':'queued'),2500))]);
-return res;
+async function keepLocalPhotos(rid,pl){
+await idb.set('rec:'+rid,pl);
+let ids=(await idb.get('recIds'))||[];ids=ids.filter(x=>x!==rid);ids.push(rid);
+while(ids.length>40){await idb.del('rec:'+ids.shift())}
+await idb.set('recIds',ids);
 }
-try{const h=loadLocal().filter(x=>x.id!==curId);h.unshift({...r,id:curId});localStorage.setItem(KEY,JSON.stringify(h.slice(0,500)));all=h;drawHist();return 'local'}catch(e){return 'fail'}
+async function saveRec(r){
+const pl=photos.slice();
+if(pl.length)keepLocalPhotos(curId,pl);
+if(fs&&auth&&auth.currentUser){
+const by=auth.currentUser.email||'',col=fs.collection('count_photos');
+const main=fs.collection('counts').doc(curId).set({...r,by});
+const gone=[...savedPids].filter(k=>!pl.some(p=>p.id===k));
+const pp=Promise.all([...pl.map(p=>col.doc(curId+'_'+p.id).set({cid:curId,pid:p.id,type:p.type,data:p.data,ts:r.ts,by})),...gone.map(k=>col.doc(curId+'_'+k).delete())]);
+pl.forEach(p=>savedPids.add(p.id));gone.forEach(k=>savedPids.delete(k));
+const s=await Promise.race([main.then(()=>'shared',e=>e.code==='permission-denied'?'denied':'fail'),new Promise(ok=>setTimeout(()=>ok(navigator.onLine?'shared':'queued'),2500))]);
+let ph='ok';
+if(pl.length||gone.length)ph=await Promise.race([pp.then(()=>'ok',e=>e.code==='permission-denied'?'denied':'fail'),new Promise(ok=>setTimeout(()=>ok('pending'),4000))]);
+pp.catch(e=>{if(e&&e.code==='permission-denied')toast(t('phDenied'))});
+return{s,ph};
+}
+try{const h=loadLocal().filter(x=>x.id!==curId);h.unshift({...r,id:curId});
+let keep=h.slice(0,150);while(true){try{localStorage.setItem(KEY,JSON.stringify(keep));break}catch(e){if(keep.length<=1)throw e;keep=keep.slice(0,Math.floor(keep.length*.7))}}
+all=keep;drawHist();return{s:'local',ph:'ok'}}catch(e){return{s:'fail',ph:'ok'}}
+}
+async function getPhotos(r){
+if(!r.photos||!r.photos.length)return[];
+if(r.id===curId&&photos.length)return photos.slice();
+const loc=await idb.get('rec:'+r.id);if(loc&&loc.length)return loc;
+if(fs&&auth&&auth.currentUser){try{
+const snap=await fs.collection('count_photos').where('cid','==',r.id).get();
+const m={};snap.docs.forEach(d=>{const v=d.data();m[v.pid]=v});
+return r.photos.map(p=>m[p.id]?{id:p.id,type:m[p.id].type,data:m[p.id].data}:null).filter(Boolean);
+}catch(e){}}
+return[];
 }
 function drawHist(){
 const fb=$('fBranch'),sel=fb.value,br=[...new Set(all.map(r=>r.branch).filter(Boolean))].sort();
-fb.innerHTML='<option value="">كل الفروع</option>'+br.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
+fb.innerHTML=`<option value="">${esc(t('allBr'))}</option>`+br.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
 if(br.includes(sel))fb.value=sel;
 const list=all.filter(r=>!fb.value||r.branch===fb.value).slice(0,100);
-if(!list.length){$('hist').innerHTML='';$('hstat').textContent=all.length?'لا يوجد جرد لهذا الفرع.':'لا يوجد جرد محفوظ بعد.';return}
-$('hstat').textContent=(dbReady?'سجل مشترك بين الفروع':'محفوظ على هذا الجهاز فقط')+' • اضغط على أي صف لمشاركته';
-$('hist').innerHTML='<table><thead><tr><th>التاريخ</th><th>الفرع</th><th>الوردية</th><th>الكاش</th><th>الشبكة</th></tr></thead><tbody>'+
-list.map((r,i)=>`<tr data-i="${i}" style="cursor:pointer"><td class="num">${esc(r.date)}</td><td>${esc(r.branch||'-')}</td><td>${esc(r.shift)}</td><td class="num ${cls(+r.diff||0)}">${esc(sg(+r.diff||0))}</td><td class="num ${(r.cf||r.ct)?cls(+r.cd||0):''}">${(r.cf||r.ct)?esc(sg(+r.cd||0)):'—'}</td></tr>`).join('')+'</tbody></table>';
+if(!list.length){$('hist').innerHTML='';if(dbReady||all.length)setHist(all.length?'noneBranch':'noneYet');else $('hstat').textContent=t(histMsg);return}
+$('hstat').textContent=t(dbReady?'shared':'localOnly')+' • '+t('tapRow');
+$('hist').innerHTML=`<table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('branch'))}</th><th>${esc(t('shift'))}</th><th>${esc(t('cash'))}</th><th>${esc(t('s3'))}</th></tr></thead><tbody>`+
+list.map((r,i)=>`<tr data-i="${i}" style="cursor:pointer"><td class="num">${esc(r.date)}</td><td>${esc(r.branch||'-')}${r.photos&&r.photos.length?' <span title="'+r.photos.length+'">📎</span>':''}</td><td>${esc(shiftName(r.shift))}</td><td class="num ${cls(+r.diff||0)}">${esc(sg(+r.diff||0))}</td><td class="num ${(r.cf||r.ct)?cls(+r.cd||0):''}">${(r.cf||r.ct)?esc(sg(+r.cd||0)):'—'}</td></tr>`).join('')+'</tbody></table>';
 $('hist').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr)openShare(list[+tr.dataset.i],'')};
 }
 $('fBranch').addEventListener('change',drawHist);
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),3200)};
-async function exportPdf(r){
-let blob;try{blob=pdfFromCanvas(await drawReport(r))}catch(e){toast('تعذّر إنشاء PDF');return false}
-const name=`جرد ${r.branch||'الكاش'} ${r.date} ${r.shift}.pdf`.replace(/[^\p{L}\p{N} ._-]/gu,'');
+
+/* ---------- share ---------- */
+let repLang='ar',prep=null;
+function buildPdf(r,L){return getPhotos(r).then(ph=>drawReport(r,L,ph)).then(pdfFromCanvases)}
+function prepPdf(){const p={r:shareRec,L:repLang,blob:null,done:false};p.p=buildPdf(p.r,p.L).then(b=>{p.blob=b;p.done=true;return b},()=>{p.done=true;return null});prep=p}
+function setShareLinks(){
+const s=report(shareRec,repLang);
+$('oWa').href='https://wa.me/?text='+encodeURIComponent(s);
+$('oTg').href='https://t.me/share/url?url='+encodeURIComponent(' ')+'&text='+encodeURIComponent(s);
+document.querySelectorAll('#repSeg [data-rl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rl===repLang));
+}
+function openShare(r,msg){
+shareRec=r;repLang=lang;setShareLinks();
+$('shS').textContent=(msg?msg+' • ':'')+(r.branch||'')+' • '+r.date+' • '+shiftName(r.shift);
+$('ov').classList.add('on');prepPdf();
+}
+document.querySelectorAll('#repSeg [data-rl]').forEach(b=>b.addEventListener('click',()=>{if(repLang===b.dataset.rl)return;repLang=b.dataset.rl;setShareLinks();prepPdf()}));
+async function sharePdf(blob,r,L){
+const name=`COSMO Cash Count ${r.branch||''} ${r.date} ${shiftName(r.shift,L)}.pdf`.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ');
 const file=new File([blob],name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
-try{await navigator.share({files:[file],title:name});return true}
-catch(e){if(e.name==='AbortError')return false}
+try{await navigator.share({files:[file],title:name});return}
+catch(e){if(e.name==='AbortError')return}
 }
 const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
-toast('تم تحميل الملف، ابعته من الواتساب كمستند');return true;
+toast(t('pdfDl'));
 }
+$('oPdf').addEventListener('click',async()=>{
+if(!shareRec)return;
+if(!prep||prep.r!==shareRec||prep.L!==repLang)prepPdf();
+const p=prep;if(!p.done)toast(t('pdfPrep'));
+const blob=p.done?p.blob:await p.p;
+if(!blob){toast(t('pdfFail'));return}
+sharePdf(blob,p.r,p.L);
+});
+$('oCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report(shareRec,repLang));toast(t('copied'))}catch(e){toast(t('copyNA'))}});
+
 $('bDone').addEventListener('click',async()=>{
 calc();
-if(!cur.exp&&!cur.act&&!cur.cf&&!cur.ct){toast('أدخل أرقام الجرد الأول');return}
-if(!$('branch').value.trim()){toast('اكتب اسم الفرع الأول');$('branch').focus();return}
-const r=rec(),s=await saveRec(r);
-if(s==='denied'||s==='fail')toast(s==='denied'?'مفيش صلاحية للحفظ، راجع قواعد Firestore':'تعذّر الحفظ');
-openShare(r,s==='shared'?'تم الحفظ في السجل المشترك ✓':s==='queued'?'اتحفظ، وهيترفع أول ما النت يرجع ✓':s==='local'?'تم الحفظ على هذا الجهاز ✓':'');
+if(!cur.exp&&!cur.act&&!cur.cf&&!cur.ct){toast(t('needNums'));return}
+if(!$('branch').value.trim()){toast(t('needBranch'));$('branch').focus();return}
+if((!padC.has()||!padK.has())&&!confirm(t('sigMissing'))){$('sigC').scrollIntoView({behavior:'smooth',block:'center'});return}
+$('bDone').disabled=true;
+try{
+const r=rec(),{s,ph}=await saveRec(r);
+if(s==='denied'||s==='fail')toast(t(s==='denied'?'svDenied':'svFail'));
+else if(ph==='denied')toast(t('phDenied'));
+openShare(r,s==='shared'?t('svShared'):s==='queued'?t('svQueued'):s==='local'?t('svLocal'):'');
+}finally{$('bDone').disabled=false}
 });
-function openShare(r,msg){
-shareRec=r;const t=report(r);
-$('oWa').href='https://wa.me/?text='+encodeURIComponent(t);
-$('oTg').href='https://t.me/share/url?url='+encodeURIComponent(' ')+'&text='+encodeURIComponent(t);
-$('shS').textContent=(msg?msg+' • ':'')+(r.branch||'')+' • '+r.date+' • '+r.shift;
-$('ov').classList.add('on');
-}
-const closeAll=()=>{$('ov').classList.remove('on');$('ovM').classList.remove('on')};
-$('shX').addEventListener('click',closeAll);$('mX').addEventListener('click',closeAll);
-for(const o of['ov','ovM'])$(o).addEventListener('click',e=>{if(e.target===$(o))closeAll()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-$('oPdf').addEventListener('click',()=>{if(shareRec)exportPdf(shareRec)});
-$('oCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report(shareRec));toast('تم النسخ، الصقه في أي محادثة')}catch(e){toast('النسخ غير متاح')}});
+const closeAll=()=>{for(const o of['ov','ovM','ovP'])$(o).classList.remove('on')};
+$('shX').addEventListener('click',closeAll);$('mX').addEventListener('click',closeAll);$('pX').addEventListener('click',closeAll);
+for(const o of['ov','ovM','ovP'])$(o).addEventListener('click',e=>{if(e.target===$(o))closeAll()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ed').classList.contains('on'))edClose(null);else closeAll()}});
 $('bMenu').addEventListener('click',()=>$('ovM').classList.add('on'));
 $('mOut').addEventListener('click',async()=>{closeAll();try{await auth.signOut()}catch(e){}});
 $('mInvite').addEventListener('click',async()=>{
-const c=getCfg();if(!c)return;
 const link=location.origin+location.pathname;
-const text='رابط تطبيق جرد درج الكاش:\n'+link+'\n\nافتحه، وبعدين من قائمة المتصفح اختار "إضافة إلى الشاشة الرئيسية".';
-if(navigator.share){try{await navigator.share({title:'جرد درج الكاش',text});return}catch(e){if(e.name==='AbortError')return}}
-try{await navigator.clipboard.writeText(text);toast('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط',link)}
+const s=t('inviteTxt')+'\n'+link+'\n\n'+t('inviteTxt2');
+if(navigator.share){try{await navigator.share({title:'COSMO Cash Count',text:s});return}catch(e){if(e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(s);toast(t('linkCopied'))}catch(e){prompt('Link',link)}
 });
-/* draft autosave so closing the app doesn't lose a count */
-const draftIds=()=>[...document.querySelectorAll('.calc'),$('note'),$('cashier'),$('shift')].map(e=>e.id);
-let dT;document.addEventListener('input',()=>{clearTimeout(dT);dT=setTimeout(()=>{try{const d={_id:curId};draftIds().forEach(i=>d[i]=$(i).value);localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}},400)});
-try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY));if(d){draftIds().forEach(i=>{if(d[i]!=null&&$(i))$(i).value=d[i]});if(d._id)curId=d._id}}catch(e){}
-$('bNew').addEventListener('click',()=>{try{localStorage.removeItem(DRAFT_KEY)}catch(e){}document.querySelectorAll('.calc').forEach(i=>i.value='');$('note').value='';curId=newId();calc();window.scrollTo({top:0,behavior:'smooth'});toast('جرد جديد')});
-calc();drawHist();boot();
+
+/* ---------- language ---------- */
+function applyLang(){
+const ar=lang==='ar';
+document.documentElement.lang=lang;document.documentElement.dir=ar?'rtl':'ltr';
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+document.querySelectorAll('[data-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.al)));
+document.querySelectorAll('[data-den]').forEach(e=>e.innerHTML=lbl(+e.dataset.den));
+document.querySelectorAll('.stp').forEach(s=>{const inp=s.querySelector('input'),v=+inp.id.slice(1).replace('_','.');s.children[0].setAttribute('aria-label',t('minus'));s.children[2].setAttribute('aria-label',t('plus'));inp.setAttribute('aria-label',t('qty')+' '+txt(v))});
+CARDS.forEach(k=>{$(k+'F').setAttribute('aria-label',t(k)+' '+t('foodics'));$(k+'T').setAttribute('aria-label',t(k)+' '+t('terminal'))});
+document.querySelectorAll('[data-lang-toggle]').forEach(b=>b.textContent=ar?'English':'العربية');
+document.querySelectorAll('#appSeg [data-al2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.al2===lang));
+document.title='COSMO · '+t('appTitle');
+$('today').textContent=now.toLocaleDateString(ar?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+calc();drawHist();drawThumbs();edUi();
+if(shareRec&&$('ov').classList.contains('on'))$('shS').textContent=(shareRec.branch||'')+' • '+shareRec.date+' • '+shiftName(shareRec.shift);
+}
+const setLang=l=>{lang=l==='en'?'en':'ar';try{localStorage.setItem('cashcount.lang',lang)}catch(e){}applyLang()};
+document.querySelectorAll('[data-lang-toggle]').forEach(b=>b.addEventListener('click',()=>setLang(lang==='ar'?'en':'ar')));
+document.querySelectorAll('#appSeg [data-al2]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.al2)));
+
+/* ---------- draft autosave so closing the app doesn't lose a count ---------- */
+const draftIds=()=>[...document.querySelectorAll('.calc'),$('note'),$('cashier'),$('cashierId'),$('counter'),$('shift')].map(e=>e.id);
+let dT;
+function saveDraft(){clearTimeout(dT);dT=setTimeout(()=>{try{const d={_id:curId,sigC:padC.get(),sigK:padK.get()};draftIds().forEach(i=>d[i]=$(i).value);localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}},400)}
+document.addEventListener('input',saveDraft);document.addEventListener('change',e=>{if(e.target.id==='shift')saveDraft()});
+try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY));if(d){draftIds().forEach(i=>{if(d[i]!=null&&$(i))$(i).value=i==='shift'?shiftKey(d[i]):d[i]});if(!$('shift').value)$('shift').value='am';if(d._id)curId=d._id;padC.set(d.sigC);padK.set(d.sigK)}}catch(e){}
+idb.get('draft').then(d=>{if(d&&d.id===curId&&Array.isArray(d.photos)&&d.photos.length&&!photos.length){photos=d.photos;drawThumbs()}});
+$('bNew').addEventListener('click',()=>{
+try{localStorage.removeItem(DRAFT_KEY)}catch(e){}idb.del('draft');
+document.querySelectorAll('.calc').forEach(i=>i.value='');$('note').value='';
+photos=[];savedPids=new Set();padC.set([]);padK.set([]);
+curId=newId();calc();drawThumbs();window.scrollTo({top:0,behavior:'smooth'});toast(t('newDone'))});
+
+applyLang();boot();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
