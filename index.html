@@ -222,7 +222,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 <h2 data-i="loginT"></h2>
 <p data-i="loginP"></p>
 <form id="lForm">
-<label for="lEmail" data-i="email"></label><input id="lEmail" type="email" autocomplete="username" dir="ltr" required>
+<label for="lEmail" data-i="email"></label><input id="lEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" required>
 <label for="lPass" data-i="pass"></label><input id="lPass" type="password" autocomplete="current-password" dir="ltr" required>
 <button class="go" type="submit" id="lGo" data-i="enterBtn"></button>
 </form>
@@ -344,6 +344,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 <div class="grab"></div>
 <h3 id="mT" data-i="settings"></h3>
 <p id="mUser"></p>
+<form id="nForm"><label for="mName" data-i="myName"></label><div style="display:flex;gap:8px;margin:6px 0 4px"><input id="mName" autocomplete="off" maxlength="60" style="flex:1;min-width:0"><button class="gear" type="submit" data-i="saveName" style="background:var(--ink);color:var(--card)"></button></div><div class="hint2" data-i="myNameH"></div></form>
 <div class="segrow"><span data-i="language"></span><div class="seg" id="appSeg"><button type="button" data-al2="ar">العربية</button><button type="button" data-al2="en">English</button></div></div>
 <button class="x" id="mInvite" type="button" style="background:var(--ink);color:var(--card);border:0" data-i="invite"></button>
 <div class="hint2" data-i="inviteH"></div>
@@ -404,10 +405,10 @@ s6:'التوقيعات',s6h:'وقّع بصباعك في المربع',sigCashier
 hist:'سجل الجرد',allBr:'كل الفروع',loading:'جاري التحميل…',date:'التاريخ',cash:'الكاش',
 save:'حفظ ومشاركة',newC:'جرد جديد',shareT:'مشاركة التقرير',repLang:'لغة التقرير',wa:'واتساب',tg:'تيليجرام',pdf:'ملف PDF',copy:'نسخ',close:'إغلاق',
 shareHint:'"ملف PDF" فيه التقرير كامل بالتوقيعات وصور الإثبات، وبيفتح قائمة المشاركة في موبايلك. واتساب وتيليجرام هنا بيبعتوا التقرير كنص بس من غير صور.',
-language:'اللغة',invite:'مشاركة رابط التطبيق مع الفروع',inviteH:'مدير الفرع يفتح الرابط ويدخل بالإيميل وكلمة المرور اللي عملتهم له في Firebase.',logout:'تسجيل الخروج',
+language:'اللغة',invite:'مشاركة رابط التطبيق مع الفروع',inviteH:'مدير الفرع يفتح الرابط ويدخل باسم المستخدم وكلمة المرور اللي عملتهم له في Firebase.',logout:'تسجيل الخروج',
 delPhoto:'حذف الصورة',delAsk:'تحذف الصورة دي؟',
 setupT:'إعداد التطبيق',setupP:'الخطوة دي مرة واحدة بس. الصق هنا كود الإعداد (firebaseConfig) اللي نسخته من Firebase.',cfgSave:'حفظ ومتابعة',cfgBad:'مش لاقي apiKey و projectId و appId في الكود. انسخ الكود كله من Firebase.',cfgWrong:'كود الإعداد غلط، الصقه تاني.',
-loginT:'تسجيل الدخول',loginP:'ادخل بالإيميل وكلمة المرور اللي عملها لك صاحب الحساب.',email:'الإيميل',pass:'كلمة المرور',enterBtn:'دخول',wrongCred:'الإيميل أو كلمة المرور غلط.',noNet:'مفيش إنترنت.',loginFail:'تعذّر الدخول',
+loginT:'تسجيل الدخول',loginP:'ادخل باسم المستخدم وكلمة المرور اللي عملها لك صاحب الحساب.',email:'اسم المستخدم',badUser:'اكتب اسم المستخدم بحروف إنجليزية وأرقام بس، زي ahmed.ali',myName:'اسمك في التطبيق',myNameH:'الاسم ده بيتكتب تلقائيًا في خانة القائم بالجرد وفي التقرير.',saveName:'حفظ',nameOk:'اتحفظ الاسم',nameFail:'الاسم ما اتحفظش، اتأكد من الإنترنت',pass:'كلمة المرور',enterBtn:'دخول',wrongCred:'اسم المستخدم أو كلمة المرور غلط.',noNet:'مفيش إنترنت.',loginFail:'تعذّر الدخول',
 offlineBoot:'مفيش إنترنت. الجرد هيتحفظ على الجهاز لحد ما النت يرجع.',slow:'السجل بيتحمل ببطء… اتأكد من الإنترنت.',noRead:'مفيش صلاحية لقراءة السجل. راجع قواعد Firestore.',loadFail:'تعذّر تحميل السجل.',
 noneBranch:'لا يوجد جرد لهذا الفرع.',noneYet:'لا يوجد جرد محفوظ بعد.',shared:'سجل مشترك بين الفروع',localOnly:'محفوظ على هذا الجهاز فقط',tapRow:'اضغط على أي صف لمشاركته',
 needNums:'أدخل أرقام الجرد الأول',needBranch:'اكتب اسم الفرع الأول',sigMissing:'التوقيعات لسه ناقصة. تحفظ من غير توقيع؟',
@@ -433,10 +434,10 @@ s6:'Signatures',s6h:'Sign with your finger in the box',sigCashier:'Cashier signa
 hist:'Count history',allBr:'All branches',loading:'Loading…',date:'Date',cash:'Cash',
 save:'Save & share',newC:'New count',shareT:'Share report',repLang:'Report language',wa:'WhatsApp',tg:'Telegram',pdf:'PDF file',copy:'Copy',close:'Close',
 shareHint:'"PDF file" has the full report with signatures and proof photos, and opens your phone\'s share menu. WhatsApp and Telegram here send the report as text only, without photos.',
-language:'Language',invite:'Share the app link with branches',inviteH:'The branch manager opens the link and signs in with the email and password you created for them in Firebase.',logout:'Sign out',
+language:'Language',invite:'Share the app link with branches',inviteH:'The branch manager opens the link and signs in with the username and password you created for them in Firebase.',logout:'Sign out',
 delPhoto:'Delete photo',delAsk:'Delete this photo?',
 setupT:'App setup',setupP:'You only do this once. Paste the setup code (firebaseConfig) you copied from Firebase.',cfgSave:'Save and continue',cfgBad:'Could not find apiKey, projectId and appId. Copy the whole code from Firebase.',cfgWrong:'The setup code is wrong, paste it again.',
-loginT:'Sign in',loginP:'Sign in with the email and password the account owner created for you.',email:'Email',pass:'Password',enterBtn:'Sign in',wrongCred:'Wrong email or password.',noNet:'No internet.',loginFail:'Could not sign in',
+loginT:'Sign in',loginP:'Sign in with the username and password the account owner created for you.',email:'Username',badUser:'Use English letters and numbers only, like ahmed.ali',myName:'Your name in the app',myNameH:'Filled in automatically as Counted by, and shown on the report.',saveName:'Save',nameOk:'Name saved',nameFail:'Name not saved, check the internet',pass:'Password',enterBtn:'Sign in',wrongCred:'Wrong username or password.',noNet:'No internet.',loginFail:'Could not sign in',
 offlineBoot:'No internet. Counts are saved on this device until the connection is back.',slow:'History is loading slowly… check the internet.',noRead:'No permission to read history. Check the Firestore rules.',loadFail:'Could not load history.',
 noneBranch:'No counts for this branch.',noneYet:'No saved counts yet.',shared:'Shared history across branches',localOnly:'Saved on this device only',tapRow:'Tap a row to share it',
 needNums:'Enter the count first',needBranch:'Enter the branch name first',sigMissing:'Signatures are missing. Save without them?',
@@ -859,6 +860,21 @@ if(h){try{const c=b64d(h[1]);if(c.apiKey){try{localStorage.setItem(CFG_KEY,JSON.
 try{return JSON.parse(localStorage.getItem(CFG_KEY))||DEFAULT_CFG}catch(e){return DEFAULT_CFG}
 }
 const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+/* usernames: "ahmed.ali" signs in as ahmed.ali@cosmo.local; a full email still works */
+const USER_DOMAIN='@cosmo.local',UID_KEY='cashcount.uid';
+let myName='';
+function userEmail(v){v=v.trim();if(v.includes('@'))return v;v=v.toLowerCase().replace(/\s+/g,'.');return /^[a-z0-9]+([._-][a-z0-9]+)*$/.test(v)?v+USER_DOMAIN:null}
+const isUserName=u=>(u.email||'').endsWith(USER_DOMAIN);
+const userLabel=u=>isUserName(u)?u.email.slice(0,-USER_DOMAIN.length):(u.email||'');
+const nameOf=u=>u.displayName||(isUserName(u)?userLabel(u).split(/[._-]+/).map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):'');
+function applyUser(u){
+let last=null;try{last=localStorage.getItem(UID_KEY);localStorage.setItem(UID_KEY,u.uid)}catch(e){}
+myName=nameOf(u);$('mUser').textContent=userLabel(u);$('mName').value=myName;
+if(last&&last!==u.uid){$('counter').value=myName;padK.set([])} // another person signed in: never keep the previous name or signature
+else if(myName&&(!last||!$('counter').value.trim()))$('counter').value=myName;
+calc();saveDraft();
+if(!myName){$('ovM').classList.add('on');$('mName').focus()}
+}
 const setHist=k=>{histMsg=k;$('hstat').textContent=t(k)};
 async function boot(){
 const cfg=getCfg();
@@ -870,7 +886,7 @@ auth=firebase.auth();fs=firebase.firestore();
 try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
 auth.onAuthStateChanged(u=>{
 if(!u){if(unsub){unsub();unsub=null}show('login');return}
-$('mUser').textContent=u.email||'';show('app');listen();
+show('app');applyUser(u);listen();
 });
 }
 function listen(){
@@ -889,10 +905,18 @@ try{localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch(e){}
 location.hash='setup='+b64e(c);location.reload();
 });
 $('lForm').addEventListener('submit',async e=>{
-e.preventDefault();$('lErr').textContent='';$('lGo').disabled=true;
-try{await auth.signInWithEmailAndPassword($('lEmail').value.trim(),$('lPass').value);$('lPass').value=''}
+e.preventDefault();$('lErr').textContent='';
+const em=userEmail($('lEmail').value);if(!em){$('lErr').textContent=t('badUser');return}
+$('lGo').disabled=true;
+try{await auth.signInWithEmailAndPassword(em,$('lPass').value);$('lPass').value=''}
 catch(err){$('lErr').textContent=/invalid|wrong|not-found|credential/.test(err.code||'')?t('wrongCred'):err.code==='auth/network-request-failed'?t('noNet'):t('loginFail')+' ('+(err.code||'')+')'}
 $('lGo').disabled=false;
+});
+$('nForm').addEventListener('submit',async e=>{
+e.preventDefault();const v=$('mName').value.trim(),u=auth&&auth.currentUser;if(!v||!u)return;
+try{await u.updateProfile({displayName:v})}catch(err){toast(t('nameFail'));return}
+const c=$('counter');if(!c.value.trim()||c.value.trim()===myName)c.value=v;
+myName=v;calc();saveDraft();closeAll();toast(t('nameOk'));
 });
 const KEY='cashcount.history.v1';
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
@@ -1037,7 +1061,7 @@ try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY));if(d){draftIds().forEach
 idb.get('draft').then(d=>{if(d&&d.id===curId&&Array.isArray(d.photos)&&d.photos.length&&!photos.length){photos=d.photos;drawThumbs()}});
 $('bNew').addEventListener('click',()=>{
 try{localStorage.removeItem(DRAFT_KEY)}catch(e){}idb.del('draft');
-document.querySelectorAll('.calc').forEach(i=>i.value='');$('note').value='';
+document.querySelectorAll('.calc').forEach(i=>i.value='');$('note').value='';if(myName)$('counter').value=myName;
 photos=[];savedPids=new Set();padC.set([]);padK.set([]);
 curId=newId();calc();drawThumbs();window.scrollTo({top:0,behavior:'smooth'});toast(t('newDone'))});
 
